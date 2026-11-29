@@ -9,7 +9,9 @@ public record RecipeResponse(
         String author,
         Short servings,
         Integer totalTimeMinutes,
-        String story
+        String story,
+        Double averageRating,
+        String mainPhotoUrl
 ) {
     public static RecipeResponse from(Recipe recipe) {
         return new RecipeResponse(
@@ -19,7 +21,9 @@ public record RecipeResponse(
                 recipe.getAuthor().getUsername(),
                 recipe.getServings(),
                 recipe.getTotalTimeMinutes(),
-                recipe.getStory()
+                recipe.getStory(),
+                recipe.getAverageRating(),
+                recipe.getMainPhotoUrl()
         );
     }
 }

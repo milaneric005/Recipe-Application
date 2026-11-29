@@ -24,6 +24,16 @@ public class RecipeController {
         return service.getAll();
     }
 
+    @GetMapping("/newest")
+    public List<RecipeResponse> getNewest() {
+        return service.getNewest();
+    }
+
+    @GetMapping("/popular")
+    public List<RecipeResponse> getPopular() {
+        return service.getPopular();
+    }
+
     @GetMapping("/{id}")
     public RecipeResponse getById(@PathVariable Long id) {
         return service.getById(id);
