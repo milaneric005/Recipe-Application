@@ -1,11 +1,19 @@
-import { Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
-import { RECIPES_MOCK } from '../mock/recipes.mock';
-import { Recipe } from '../models/recipe';
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+import { API_URL } from '../../../shared/api';
+import { Recipe } from '../../../shared/models/recipe';
 
 @Injectable({ providedIn: 'root' })
 export class RecipeService {
-  getAll(): Observable<Recipe[]> {
-    return of(RECIPES_MOCK);
+  private readonly http = inject(HttpClient);
+  private readonly url = `${API_URL}/recipes`;
+
+  getPopular(): Observable<Recipe[]> {
+    return this.http.get<Recipe[]>(`${this.url}/popular`);
+  }
+
+  getNewest(): Observable<Recipe[]> {
+    return this.http.get<Recipe[]>(`${this.url}/newest`);
   }
 }

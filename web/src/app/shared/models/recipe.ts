@@ -5,5 +5,7 @@ export interface Recipe {
   author: string;
   servings: number;
   totalTimeMinutes: number;
-  story: string;
+  story: string | null;
+  averageRating: number | null;
+  mainPhotoUrl: string | null;
 }
