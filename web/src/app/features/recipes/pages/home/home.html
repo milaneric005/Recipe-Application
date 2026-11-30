@@ -1,19 +1,17 @@
 <h1>What are we cooking today?</h1>
 <p class="subtitle">Browse recipes from our community</p>
 
-<input type="text" class="search" placeholder="Search recipes..." (input)="onSearch($event)" />
+<div class="toolbar">
+  <div class="tabs">
+    <button type="button" [class.active]="tab() === 'popular'" (click)="selectTab('popular')">Popular</button>
+    <button type="button" [class.active]="tab() === 'newest'" (click)="selectTab('newest')">Newest</button>
+  </div>
+  <input type="text" class="search" placeholder="Search recipes..." (input)="onSearch($event)" />
+</div>
 
 <div class="recipe-list">
   @for (recipe of filteredRecipes(); track recipe.id) {
-    <div class="card">
-      <span class="tag">{{ recipe.dishType }}</span>
-      <h3>{{ recipe.title }}</h3>
-      <p class="story">{{ recipe.story }}</p>
-      <div class="info">
-        <span>{{ recipe.totalTimeMinutes }} min · {{ recipe.servings }} servings</span>
-        <span>by {{ recipe.author }}</span>
-      </div>
-    </div>
+    <app-recipe-card [recipe]="recipe" />
   } @empty {
     <p>No recipes found.</p>
   }
