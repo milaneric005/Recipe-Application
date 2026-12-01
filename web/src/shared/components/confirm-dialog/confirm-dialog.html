@@ -1,0 +1,21 @@
+<div class="backdrop" (click)="cancel()">
+  <div
+    class="card dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="confirm-dialog-title"
+    (click)="$event.stopPropagation()"
+  >
+    <h2 id="confirm-dialog-title">{{ title() }}</h2>
+    @if (message()) {
+      <p class="message">{{ message() }}</p>
+    }
+    <ng-content />
+    <div class="actions">
+      <button type="button" class="tag cancel" (click)="cancel()">{{ cancelLabel() }}</button>
+      <button type="button" class="confirm" [disabled]="confirmDisabled()" (click)="confirm()">
+        {{ confirmLabel() }}
+      </button>
+    </div>
+  </div>
+</div>
