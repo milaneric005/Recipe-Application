@@ -1,6 +1,8 @@
 package com.team10.recipes.model;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.Formula;
+
 import java.time.LocalDateTime;
 
 @Entity
@@ -37,6 +39,12 @@ public class Recipe {
     @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    @Formula("(SELECT s.avg_score FROM recipe_rating_stats s WHERE s.recipe_id = id)")
+    private Double averageRating;
+
+    @Formula("(SELECT p.url FROM photos p WHERE p.recipe_id = id AND p.is_main AND NOT p.is_removed LIMIT 1)")
+    private String mainPhotoUrl;
+
     public Recipe() {
     }
 
@@ -64,4 +72,8 @@ public class Recipe {
     public void setRemoved(boolean removed) { this.removed = removed; }
 
     public LocalDateTime getCreatedAt() { return createdAt; }
+
+    public Double getAverageRating() { return averageRating; }
+
+    public String getMainPhotoUrl() { return mainPhotoUrl; }
 }
