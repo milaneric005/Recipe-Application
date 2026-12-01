@@ -1,0 +1,43 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: color-mix(in srgb, var(--ink) 45%, transparent);
+}
+
+.dialog {
+  width: 100%;
+  max-width: 440px;
+}
+
+.message {
+  color: var(--muted);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.cancel {
+  background: transparent;
+  padding: 4px 10px;
+}
+
+.cancel:hover {
+  background: transparent;
+  color: var(--tomato);
+  border-color: var(--tomato);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+  background-color: var(--tomato);
+}

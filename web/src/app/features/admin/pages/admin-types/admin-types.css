@@ -104,3 +104,29 @@ button:disabled {
   cursor: default;
   background-color: var(--tomato);
 }
+
+.notice {
+  color: var(--olive);
+  margin: 0 0 12px;
+}
+
+.error {
+  color: var(--tomato);
+}
+
+p.error {
+  margin: 0 0 12px;
+}
+
+.type-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.type-form label {
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
