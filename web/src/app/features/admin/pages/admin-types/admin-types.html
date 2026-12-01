@@ -25,9 +25,19 @@
           [value]="search()"
           (input)="onSearch(searchInput.value)"
         />
-        <button type="button">Add</button>
+        <button type="button" (click)="openCreate()">Add</button>
       </div>
     </div>
+
+    @if (notice()) {
+      <p class="notice" role="status">{{ notice() }}</p>
+    }
+    @if (actionError()) {
+      <p class="error" role="alert">{{ actionError() }}</p>
+    }
+    @if (loadError()) {
+      <p class="error" role="alert">{{ loadError() }}</p>
+    }
 
     <table>
       <thead>
@@ -44,16 +54,16 @@
       <tbody>
         @for (item of pagedItems(); track item.id) {
           <tr>
-            <td class="id-column">{{ item.id }}</td>
+            <td class="id-column">{{ (page() - 1) * pageSize + $index + 1 }}</td>
             <td>{{ item.name }}</td>
             <td class="actions-column">
-              <button type="button">Edit</button>
-              <button type="button">Delete</button>
+              <button type="button" (click)="openEdit(item)">Edit</button>
+              <button type="button" (click)="askDelete(item)">Delete</button>
             </td>
           </tr>
         } @empty {
           <tr>
-            <td class="empty" colspan="3">No items found.</td>
+            <td class="empty" colspan="3">{{ loading() ? 'Loading...' : 'No items found.' }}</td>
           </tr>
         }
       </tbody>
@@ -70,4 +80,48 @@
       </div>
     </div>
   </div>
+
+  @if (formOpen()) {
+    <app-confirm-dialog
+      [title]="(editedItem() ? 'Edit ' : 'Add to ') + selectedLabel()"
+      [confirmLabel]="saving() ? 'Saving...' : 'Save'"
+      [confirmDisabled]="nameControl.invalid || saving()"
+      (confirmed)="save()"
+      (cancelled)="closeForm()"
+    >
+      <form class="type-form" (submit)="$event.preventDefault(); save()">
+        <label for="lookup-type-name">Name</label>
+        <input
+          id="lookup-type-name"
+          type="text"
+          maxlength="100"
+          autocomplete="off"
+          [formControl]="nameControl"
+        />
+        @if (isInvalid()) {
+          <small class="error">
+            {{
+              nameControl.hasError('maxlength')
+                ? 'Name can have at most 100 characters.'
+                : 'Name is required.'
+            }}
+          </small>
+        }
+        @if (formError()) {
+          <small class="error" role="alert">{{ formError() }}</small>
+        }
+      </form>
+    </app-confirm-dialog>
+  }
+
+  @if (deletedItem(); as item) {
+    <app-confirm-dialog
+      title="Delete item"
+      [message]="`Are you sure you want to delete '${item.name}'? This cannot be undone.`"
+      [confirmLabel]="deleting() ? 'Deleting...' : 'Delete'"
+      [confirmDisabled]="deleting()"
+      (confirmed)="confirmDelete()"
+      (cancelled)="cancelDelete()"
+    />
+  }
 </section>
