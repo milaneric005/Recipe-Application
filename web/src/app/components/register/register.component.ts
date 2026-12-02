@@ -20,35 +20,35 @@ function passwordsMatch(group: AbstractControl): ValidationErrors | null {
   imports: [ReactiveFormsModule, RouterLink],
   template: `
     <div class="auth-container">
-      <h2>Registracija</h2>
+      <h2>Registration</h2>
       <form [formGroup]="form" (ngSubmit)="onSubmit()">
-        <label for="username">Korisničko ime</label>
+        <label for="username">Username</label>
         <input id="username" formControlName="username" />
         @if (form.controls.username.touched && form.controls.username.invalid) {
-          <small class="error">Korisničko ime je obavezno (3–30 karaktera).</small>
+          <small class="error">Username is required (3–30 characters).</small>
         }
 
         <label for="email">Email</label>
         <input id="email" type="email" formControlName="email" />
         @if (form.controls.email.touched && form.controls.email.invalid) {
-          <small class="error">Unesi ispravnu email adresu.</small>
+          <small class="error">Please enter a valid email address.</small>
         }
 
-        <label for="password">Lozinka</label>
+        <label for="password">Password</label>
         <input id="password" type="password" formControlName="password" />
         @if (form.controls.password.touched && form.controls.password.invalid) {
-          <small class="error">Lozinka mora imati najmanje 8 karaktera, slovo i cifru.</small>
+          <small class="error">Password must be at least 8 characters long and contain a letter and a number.</small>
         }
 
-        <label for="confirmPassword">Ponovi lozinku</label>
+        <label for="confirmPassword">Confirm Password</label>
         <input id="confirmPassword" type="password" formControlName="confirmPassword" />
         @if (form.controls.confirmPassword.touched && form.hasError('passwordsMismatch')) {
-          <small class="error">Lozinke se ne poklapaju.</small>
+          <small class="error">Passwords do not match.</small>
         }
 
-        <button type="submit" [disabled]="form.invalid">Registruj se</button>
+        <button type="submit" [disabled]="form.invalid">Register</button>
       </form>
-      <p>Već imaš nalog? <a routerLink="/login">Prijavi se</a></p>
+      <p>Already have an account? <a routerLink="/login">Login</a></p>
     </div>
   `,
   styles: [`
