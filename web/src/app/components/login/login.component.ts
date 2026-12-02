@@ -8,23 +8,23 @@ import { RouterLink } from '@angular/router';
   imports: [ReactiveFormsModule, RouterLink],
   template: `
     <div class="auth-container">
-      <h2>Prijava</h2>
+      <h2>Email</h2>
       <form [formGroup]="form" (ngSubmit)="onSubmit()">
-        <label for="usernameOrEmail">Korisničko ime ili email</label>
+        <label for="usernameOrEmail">Username or email</label>
         <input id="usernameOrEmail" formControlName="usernameOrEmail" />
         @if (form.controls.usernameOrEmail.touched && form.controls.usernameOrEmail.hasError('required')) {
-          <small class="error">Polje je obavezno.</small>
+          <small class="error">The field is required.</small>
         }
 
-        <label for="password">Lozinka</label>
+        <label for="password">Password</label>
         <input id="password" type="password" formControlName="password" />
         @if (form.controls.password.touched && form.controls.password.hasError('required')) {
-          <small class="error">Polje je obavezno.</small>
+          <small class="error">The field is required.</small>
         }
 
-        <button type="submit" [disabled]="form.invalid">Prijavi se</button>
+        <button type="submit" [disabled]="form.invalid">Login</button>
       </form>
-      <p>Nemaš nalog? <a routerLink="/register">Registruj se</a></p>
+      <p>Don't have an account? <a routerLink="/register">Register</a></p>
     </div>
   `,
   styles: [`
