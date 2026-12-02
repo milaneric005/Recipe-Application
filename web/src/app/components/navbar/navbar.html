@@ -2,8 +2,14 @@
   <a routerLink="/" class="logo">Recipes<span class="dot">.</span></a>
   <div class="links">
     <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
-    <a routerLink="/login" routerLinkActive="active">Login</a>
-    <a routerLink="/register" routerLinkActive="active">Register</a>
-    <a routerLink="/admin/types" routerLinkActive="active">Admin</a>
+    @if (auth.currentUser(); as user) {
+      <a [routerLink]="['/profile', user.username]" routerLinkActive="active">Profile</a>
+      <a routerLink="/admin/types" routerLinkActive="active">Admin</a>
+      <a href="#" (click)="logout(); $event.preventDefault()">Logout</a>
+    } @else {
+      <a routerLink="/login" routerLinkActive="active">Login</a>
+      <a routerLink="/register" routerLinkActive="active">Register</a>
+      <a routerLink="/admin/types" routerLinkActive="active">Admin</a>
+    }
   </div>
 </nav>

@@ -10,31 +10,18 @@ import { AuthService } from '../../services/auth.service';
   template: `
     <div class="auth-container">
       <h2>Login</h2>
-
-      <h2>Email</h2>
-
       <form [formGroup]="form" (ngSubmit)="onSubmit()">
         <label for="usernameOrEmail">Username or email</label>
         <input id="usernameOrEmail" formControlName="usernameOrEmail" />
-        @if (form.controls.usernameOrEmail.touched && form.controls.usernameOrEmail.hasError('required')) {
-        <small class="error">The field is required.</small>
-        }
 
         <label for="password">Password</label>
         <input id="password" type="password" formControlName="password" />
-        @if (form.controls.password.touched && form.controls.password.hasError('required')) {
-          <small class="error">This field is required.</small>
-        }
 
         @if (error()) {
           <small class="error">{{ error() }}</small>
         }
 
         <button type="submit" [disabled]="form.invalid">Log in</button>
-          <small class="error">The field is required.</small>
-        }
-
-        <button type="submit" [disabled]="form.invalid">Login</button>
       </form>
       <p>Don't have an account? <a routerLink="/register">Register</a></p>
     </div>
@@ -67,7 +54,7 @@ export class LoginComponent {
     }
     this.error.set('');
     this.auth.login(this.form.getRawValue()).subscribe({
-      next: (user) => this.router.navigate(['/profile', user.username]),
+      next: () => this.router.navigate(['/']),
       error: (err) =>
         this.error.set(err.status === 401 ? 'Invalid username/email or password.' : 'Login failed. Please try again.'),
     });
