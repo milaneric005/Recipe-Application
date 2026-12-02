@@ -1,0 +1,18 @@
+<h1>What are we cooking today?</h1>
+<p class="subtitle">Browse recipes from our community</p>
+
+<div class="toolbar">
+  <div class="tabs">
+    <button type="button" [class.active]="tab() === 'popular'" (click)="selectTab('popular')">Popular</button>
+    <button type="button" [class.active]="tab() === 'newest'" (click)="selectTab('newest')">Newest</button>
+  </div>
+  <input type="text" class="search" placeholder="Search recipes..." (input)="onSearch($event)" />
+</div>
+
+<div class="recipe-list">
+  @for (recipe of filteredRecipes(); track recipe.id) {
+    <app-recipe-card [recipe]="recipe" />
+  } @empty {
+    <p>No recipes found.</p>
+  }
+</div>

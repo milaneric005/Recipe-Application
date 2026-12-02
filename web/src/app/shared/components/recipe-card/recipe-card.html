@@ -1,0 +1,22 @@
+<div class="card recipe-card">
+  @if (recipe().mainPhotoUrl) {
+    <img class="photo" [src]="recipe().mainPhotoUrl" [alt]="recipe().title" />
+  } @else {
+    <div class="photo placeholder">{{ recipe().title.charAt(0) }}</div>
+  }
+
+  <span class="tag">{{ recipe().dishType }}</span>
+  <h3>{{ recipe().title }}</h3>
+  <p class="author">by {{ recipe().author }}</p>
+
+  <div class="info">
+    <span>{{ recipe().totalTimeMinutes }} min · {{ recipe().servings }} servings</span>
+    <span class="rating">
+      @if (recipe().averageRating !== null) {
+        ★ {{ recipe().averageRating | number: '1.1-1' }}
+      } @else {
+        No ratings
+      }
+    </span>
+  </div>
+</div>
