@@ -1,6 +1,9 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { switchMap } from 'rxjs';
+import { Component, computed, effect, inject, signal } from '@angular/core';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Observable, catchError, finalize, of, switchMap, tap } from 'rxjs';
+import { apiErrorMessage } from '../../../../shared/api-error';
+import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { LookupGroup, LookupGroupOption, LookupType } from '../../models/lookup-type';
 import { LookupTypeService } from '../../services/lookup-type.service';
 
@@ -9,6 +12,7 @@ type SortDirection = 'asc' | 'desc';
 
 @Component({
   selector: 'app-admin-types',
+  imports: [ReactiveFormsModule, ConfirmDialog],
   templateUrl: './admin-types.html',
   styleUrl: './admin-types.css',
 })
@@ -30,12 +34,55 @@ export class AdminTypes {
   readonly sortDirection = signal<SortDirection>('asc');
   readonly page = signal(1);
 
+  readonly loading = signal(false);
+  readonly loadError = signal('');
+  readonly notice = signal('');
+  readonly actionError = signal('');
+  readonly formOpen = signal(false);
+  readonly editedItem = signal<LookupType | null>(null);
+  readonly formError = signal('');
+  readonly saving = signal(false);
+  readonly deletedItem = signal<LookupType | null>(null);
+  readonly deleting = signal(false);
+  readonly nameControl = new FormControl('', {
+    nonNullable: true,
+    validators: [Validators.required, Validators.maxLength(100), Validators.pattern(/\S/)],
+  });
+
+  private readonly reload = signal(0);
+
+  private readonly itemsQuery = computed(() => ({
+    group: this.selectedGroup(),
+    reload: this.reload(),
+  }));
+
   private readonly items = toSignal(
-    toObservable(this.selectedGroup).pipe(
-      switchMap((group) => this.lookupTypeService.getAll(group)),
+    toObservable(this.itemsQuery).pipe(
+      tap(() => this.loading.set(true)),
+      switchMap(({ group }) =>
+        this.lookupTypeService.getAll(group).pipe(
+          tap(() => this.loadError.set('')),
+          catchError((error) => {
+            this.loadError.set(apiErrorMessage(error));
+            return of([] as LookupType[]);
+          }),
+          finalize(() => this.loading.set(false)),
+        ),
+      ),
     ),
     { initialValue: [] as LookupType[] },
   );
+
+  constructor() {
+    effect(() => {
+      if (this.page() > this.totalPages()) {
+        this.page.set(this.totalPages());
+      }
+    });
+    this.nameControl.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.formError.set(''));
+  }
 
   readonly filteredItems = computed(() => {
     const term = this.search().trim().toLowerCase();
@@ -65,6 +112,7 @@ export class AdminTypes {
     this.selectedGroup.set(group);
     this.search.set('');
     this.page.set(1);
+    this.clearMessages();
   }
 
   onSearch(value: string): void {
@@ -95,5 +143,93 @@ export class AdminTypes {
 
   nextPage(): void {
     this.page.update((page) => Math.min(this.totalPages(), page + 1));
+  }
+
+  openCreate(): void {
+    this.openForm(null);
+  }
+
+  openEdit(item: LookupType): void {
+    this.openForm(item);
+  }
+
+  closeForm(): void {
+    this.formOpen.set(false);
+    this.editedItem.set(null);
+    this.formError.set('');
+  }
+
+  save(): void {
+    if (this.nameControl.invalid || this.saving()) {
+      this.nameControl.markAsTouched();
+      return;
+    }
+    const group = this.selectedGroup();
+    const name = this.nameControl.value.trim();
+    const edited = this.editedItem();
+    const request: Observable<LookupType> = edited
+      ? this.lookupTypeService.update(group, edited.id, name)
+      : this.lookupTypeService.create(group, name);
+    this.saving.set(true);
+    request.pipe(finalize(() => this.saving.set(false))).subscribe({
+      next: (saved) => {
+        this.closeForm();
+        this.notice.set(`"${saved.name}" ${edited ? 'updated' : 'created'}.`);
+        this.refresh();
+      },
+      error: (error) => this.formError.set(apiErrorMessage(error)),
+    });
+  }
+
+  askDelete(item: LookupType): void {
+    this.clearMessages();
+    this.deletedItem.set(item);
+  }
+
+  cancelDelete(): void {
+    this.deletedItem.set(null);
+  }
+
+  confirmDelete(): void {
+    const item = this.deletedItem();
+    if (!item || this.deleting()) {
+      return;
+    }
+    this.deleting.set(true);
+    this.lookupTypeService
+      .delete(this.selectedGroup(), item.id)
+      .pipe(finalize(() => this.deleting.set(false)))
+      .subscribe({
+        next: () => {
+          this.deletedItem.set(null);
+          this.notice.set(`"${item.name}" deleted.`);
+          this.refresh();
+        },
+        error: (error) => {
+          this.deletedItem.set(null);
+          this.actionError.set(apiErrorMessage(error));
+        },
+      });
+  }
+
+  isInvalid(): boolean {
+    return this.nameControl.invalid && this.nameControl.touched;
+  }
+
+  private openForm(item: LookupType | null): void {
+    this.clearMessages();
+    this.editedItem.set(item);
+    this.nameControl.reset(item?.name ?? '');
+    this.formError.set('');
+    this.formOpen.set(true);
+  }
+
+  private refresh(): void {
+    this.reload.update((value) => value + 1);
+  }
+
+  private clearMessages(): void {
+    this.notice.set('');
+    this.actionError.set('');
   }
 }
