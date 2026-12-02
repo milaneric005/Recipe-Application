@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import {
   AbstractControl,
   FormBuilder,
@@ -6,7 +6,8 @@ import {
   ValidationErrors,
   Validators,
 } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '../../services/auth.service';
 
 function passwordsMatch(group: AbstractControl): ValidationErrors | null {
   const password = group.get('password')?.value;
@@ -20,18 +21,18 @@ function passwordsMatch(group: AbstractControl): ValidationErrors | null {
   imports: [ReactiveFormsModule, RouterLink],
   template: `
     <div class="auth-container">
-      <h2>Registration</h2>
+      <h2>Register</h2>
       <form [formGroup]="form" (ngSubmit)="onSubmit()">
         <label for="username">Username</label>
         <input id="username" formControlName="username" />
         @if (form.controls.username.touched && form.controls.username.invalid) {
-          <small class="error">Username is required (3–30 characters).</small>
+          <small class="error">Username is required (3-30 characters).</small>
         }
 
         <label for="email">Email</label>
         <input id="email" type="email" formControlName="email" />
         @if (form.controls.email.touched && form.controls.email.invalid) {
-          <small class="error">Please enter a valid email address.</small>
+          <small class="error">Enter a valid email address.</small>
         }
 
         <label for="password">Password</label>
@@ -62,27 +63,34 @@ function passwordsMatch(group: AbstractControl): ValidationErrors | null {
   `],
 })
 export class RegisterComponent {
-  form;
+  private fb = inject(FormBuilder);
+  private auth = inject(AuthService);
+  private router = inject(Router);
 
-  constructor(private fb: FormBuilder) {
-    this.form = this.fb.nonNullable.group(
-      {
-        username: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(30)]],
-        email: ['', [Validators.required, Validators.email]],
-        password: [
-          '',
-          [Validators.required, Validators.minLength(8), Validators.pattern(/^(?=.*[A-Za-z])(?=.*\d).+$/)],
-        ],
-        confirmPassword: ['', Validators.required],
-      },
-      { validators: passwordsMatch },
-    );
-  }
+  error = signal('');
+
+  form = this.fb.nonNullable.group(
+    {
+      username: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(30)]],
+      email: ['', [Validators.required, Validators.email]],
+      password: [
+        '',
+        [Validators.required, Validators.minLength(8), Validators.pattern(/^(?=.*[A-Za-z])(?=.*\d).+$/)],
+      ],
+      confirmPassword: ['', Validators.required],
+    },
+    { validators: passwordsMatch },
+  );
 
   onSubmit(): void {
     if (this.form.invalid) {
       return;
     }
-    console.log('Register (mock):', this.form.getRawValue());
+    this.error.set('');
+    const { username, email, password } = this.form.getRawValue();
+    this.auth.register({ username, email, password }).subscribe({
+      next: () => this.router.navigate(['/login']),
+      error: (err) => this.error.set(err.error?.message ?? 'Registration failed. Please try again.'),
+    });
   }
 }
