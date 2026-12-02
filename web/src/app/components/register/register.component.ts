@@ -38,22 +38,18 @@ function passwordsMatch(group: AbstractControl): ValidationErrors | null {
         <label for="password">Password</label>
         <input id="password" type="password" formControlName="password" />
         @if (form.controls.password.touched && form.controls.password.invalid) {
-          <small class="error">Password must have at least 8 characters, a letter and a digit.</small>
+          <small class="error">Password must be at least 8 characters long and contain a letter and a number.</small>
         }
 
-        <label for="confirmPassword">Repeat password</label>
+        <label for="confirmPassword">Confirm Password</label>
         <input id="confirmPassword" type="password" formControlName="confirmPassword" />
         @if (form.controls.confirmPassword.touched && form.hasError('passwordsMismatch')) {
           <small class="error">Passwords do not match.</small>
         }
 
-        @if (error()) {
-          <small class="error">{{ error() }}</small>
-        }
-
         <button type="submit" [disabled]="form.invalid">Register</button>
       </form>
-      <p>Already have an account? <a routerLink="/login">Log in</a></p>
+      <p>Already have an account? <a routerLink="/login">Login</a></p>
     </div>
   `,
   styles: [`

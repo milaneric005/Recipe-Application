@@ -10,11 +10,14 @@ import { AuthService } from '../../services/auth.service';
   template: `
     <div class="auth-container">
       <h2>Login</h2>
+
+      <h2>Email</h2>
+
       <form [formGroup]="form" (ngSubmit)="onSubmit()">
         <label for="usernameOrEmail">Username or email</label>
         <input id="usernameOrEmail" formControlName="usernameOrEmail" />
         @if (form.controls.usernameOrEmail.touched && form.controls.usernameOrEmail.hasError('required')) {
-          <small class="error">This field is required.</small>
+        <small class="error">The field is required.</small>
         }
 
         <label for="password">Password</label>
@@ -28,6 +31,10 @@ import { AuthService } from '../../services/auth.service';
         }
 
         <button type="submit" [disabled]="form.invalid">Log in</button>
+          <small class="error">The field is required.</small>
+        }
+
+        <button type="submit" [disabled]="form.invalid">Login</button>
       </form>
       <p>Don't have an account? <a routerLink="/register">Register</a></p>
     </div>
