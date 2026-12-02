@@ -1,12 +1,13 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { AuthService } from '../../services/auth.service';
 import { Profile, UserService } from '../../services/user.service';
 
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   template: `
     <div class="profile-container">
       @if (error()) {
@@ -28,24 +29,31 @@ import { Profile, UserService } from '../../services/user.service';
         <h3>Biography</h3>
         <p>{{ p.bio || 'No biography yet.' }}</p>
 
-        @if (!editing()) {
-          <button type="button" (click)="editing.set(true)">Edit profile</button>
-        } @else {
-          <form [formGroup]="form" (ngSubmit)="save()">
-            <label for="profilePicture">Profile picture URL</label>
-            <input id="profilePicture" formControlName="profilePicture" />
-
-            <label for="region">Region</label>
-            <input id="region" formControlName="region" />
-
-            <label for="bio">Biography</label>
-            <textarea id="bio" rows="4" formControlName="bio"></textarea>
-
+        @if (isOwnProfile()) {
+          @if (!editing()) {
             <div class="actions">
-              <button type="submit">Save</button>
-              <button type="button" class="secondary" (click)="cancel()">Cancel</button>
+              <button type="button" (click)="editing.set(true)">Edit profile</button>
+              <button type="button" class="secondary" (click)="logout()">Log out</button>
             </div>
-          </form>
+          } @else {
+            <form [formGroup]="form" (ngSubmit)="save()">
+              <label for="profilePicture">Profile picture URL</label>
+              <input id="profilePicture" formControlName="profilePicture" />
+
+              <label for="region">Region</label>
+              <input id="region" formControlName="region" />
+
+              <label for="bio">Biography</label>
+              <textarea id="bio" rows="4" formControlName="bio"></textarea>
+
+              <div class="actions">
+                <button type="submit">Save</button>
+                <button type="button" class="secondary" (click)="cancel()">Cancel</button>
+              </div>
+            </form>
+          }
+        } @else {
+          <a [routerLink]="['/profile', auth.currentUser()?.username]">Back to my profile</a>
         }
 
         @if (message()) {
@@ -72,8 +80,10 @@ import { Profile, UserService } from '../../services/user.service';
 })
 export class ProfileComponent {
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private fb = inject(FormBuilder);
   private userService = inject(UserService);
+  auth = inject(AuthService);
 
   profile = signal<Profile | null>(null);
   error = signal('');
@@ -81,6 +91,8 @@ export class ProfileComponent {
   editing = signal(false);
 
   private username = this.route.snapshot.paramMap.get('username') ?? '';
+
+  isOwnProfile = computed(() => this.auth.currentUser()?.username === this.username);
 
   form = this.fb.nonNullable.group({
     profilePicture: [''],
@@ -96,7 +108,7 @@ export class ProfileComponent {
   }
 
   save(): void {
-    this.userService.updateProfile(this.username, this.form.getRawValue()).subscribe({
+    this.userService.updateMyProfile(this.form.getRawValue()).subscribe({
       next: (p) => {
         this.setProfile(p);
         this.editing.set(false);
@@ -112,6 +124,11 @@ export class ProfileComponent {
       this.setProfile(p);
     }
     this.editing.set(false);
+  }
+
+  logout(): void {
+    this.auth.logout();
+    this.router.navigate(['/login']);
   }
 
   private setProfile(p: Profile): void {

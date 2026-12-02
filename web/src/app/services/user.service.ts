@@ -25,7 +25,7 @@ export class UserService {
     return this.http.get<Profile>(`${this.baseUrl}/${username}`);
   }
 
-  updateProfile(username: string, request: UpdateProfileRequest): Observable<Profile> {
-    return this.http.put<Profile>(`${this.baseUrl}/${username}`, request);
+  updateMyProfile(request: UpdateProfileRequest): Observable<Profile> {
+    return this.http.put<Profile>(`${this.baseUrl}/me`, request);
   }
 }

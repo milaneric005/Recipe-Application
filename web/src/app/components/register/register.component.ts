@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import {
   AbstractControl,
   FormBuilder,
@@ -6,7 +6,8 @@ import {
   ValidationErrors,
   Validators,
 } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '../../services/auth.service';
 
 function passwordsMatch(group: AbstractControl): ValidationErrors | null {
   const password = group.get('password')?.value;
@@ -20,35 +21,39 @@ function passwordsMatch(group: AbstractControl): ValidationErrors | null {
   imports: [ReactiveFormsModule, RouterLink],
   template: `
     <div class="auth-container">
-      <h2>Registracija</h2>
+      <h2>Register</h2>
       <form [formGroup]="form" (ngSubmit)="onSubmit()">
-        <label for="username">Korisničko ime</label>
+        <label for="username">Username</label>
         <input id="username" formControlName="username" />
         @if (form.controls.username.touched && form.controls.username.invalid) {
-          <small class="error">Korisničko ime je obavezno (3–30 karaktera).</small>
+          <small class="error">Username is required (3-30 characters).</small>
         }
 
         <label for="email">Email</label>
         <input id="email" type="email" formControlName="email" />
         @if (form.controls.email.touched && form.controls.email.invalid) {
-          <small class="error">Unesi ispravnu email adresu.</small>
+          <small class="error">Enter a valid email address.</small>
         }
 
-        <label for="password">Lozinka</label>
+        <label for="password">Password</label>
         <input id="password" type="password" formControlName="password" />
         @if (form.controls.password.touched && form.controls.password.invalid) {
-          <small class="error">Lozinka mora imati najmanje 8 karaktera, slovo i cifru.</small>
+          <small class="error">Password must have at least 8 characters, a letter and a digit.</small>
         }
 
-        <label for="confirmPassword">Ponovi lozinku</label>
+        <label for="confirmPassword">Repeat password</label>
         <input id="confirmPassword" type="password" formControlName="confirmPassword" />
         @if (form.controls.confirmPassword.touched && form.hasError('passwordsMismatch')) {
-          <small class="error">Lozinke se ne poklapaju.</small>
+          <small class="error">Passwords do not match.</small>
         }
 
-        <button type="submit" [disabled]="form.invalid">Registruj se</button>
+        @if (error()) {
+          <small class="error">{{ error() }}</small>
+        }
+
+        <button type="submit" [disabled]="form.invalid">Register</button>
       </form>
-      <p>Već imaš nalog? <a routerLink="/login">Prijavi se</a></p>
+      <p>Already have an account? <a routerLink="/login">Log in</a></p>
     </div>
   `,
   styles: [`
@@ -62,27 +67,34 @@ function passwordsMatch(group: AbstractControl): ValidationErrors | null {
   `],
 })
 export class RegisterComponent {
-  form;
+  private fb = inject(FormBuilder);
+  private auth = inject(AuthService);
+  private router = inject(Router);
 
-  constructor(private fb: FormBuilder) {
-    this.form = this.fb.nonNullable.group(
-      {
-        username: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(30)]],
-        email: ['', [Validators.required, Validators.email]],
-        password: [
-          '',
-          [Validators.required, Validators.minLength(8), Validators.pattern(/^(?=.*[A-Za-z])(?=.*\d).+$/)],
-        ],
-        confirmPassword: ['', Validators.required],
-      },
-      { validators: passwordsMatch },
-    );
-  }
+  error = signal('');
+
+  form = this.fb.nonNullable.group(
+    {
+      username: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(30)]],
+      email: ['', [Validators.required, Validators.email]],
+      password: [
+        '',
+        [Validators.required, Validators.minLength(8), Validators.pattern(/^(?=.*[A-Za-z])(?=.*\d).+$/)],
+      ],
+      confirmPassword: ['', Validators.required],
+    },
+    { validators: passwordsMatch },
+  );
 
   onSubmit(): void {
     if (this.form.invalid) {
       return;
     }
-    console.log('Register (mock):', this.form.getRawValue());
+    this.error.set('');
+    const { username, email, password } = this.form.getRawValue();
+    this.auth.register({ username, email, password }).subscribe({
+      next: () => this.router.navigate(['/login']),
+      error: (err) => this.error.set(err.error?.message ?? 'Registration failed. Please try again.'),
+    });
   }
 }
