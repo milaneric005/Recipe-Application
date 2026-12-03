@@ -53,3 +53,32 @@
   opacity: 0.4;
   cursor: not-allowed;
 }
+
+@media (max-width: 600px) {
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 8px;
+  }
+
+  .tabs button {
+    flex: 1;
+    margin-right: 0;
+  }
+
+  .search {
+    width: 100%;
+  }
+
+  .recipe-list {
+    grid-template-columns: 1fr;
+  }
+
+  .pagination {
+    justify-content: center;
+  }
+}
