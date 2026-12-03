@@ -7,7 +7,9 @@
 
   <span class="tag">{{ recipe().dishType }}</span>
   <h3>{{ recipe().title }}</h3>
-  <p class="author">by {{ recipe().author }}</p>
+  <p class="author">
+    by <a class="author-link" [routerLink]="['/profile', recipe().author]">{{ recipe().author }}</a>
+  </p>
 
   <div class="info">
     <span>{{ recipe().totalTimeMinutes }} min · {{ recipe().servings }} servings</span>
