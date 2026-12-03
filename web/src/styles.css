@@ -76,3 +76,16 @@ input:focus, select:focus, textarea:focus {
   border: 1px solid var(--olive);
   padding: 2px 8px;
 }
+@media (max-width: 600px) {
+  .container {
+    padding: 16px;
+  }
+
+  h1 {
+    font-size: 26px;
+  }
+
+  h2 {
+    font-size: 20px;
+  }
+}

@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
@@ -75,6 +76,10 @@ import { Profile, UserService } from '../../services/user.service';
     .actions { display: flex; gap: 8px; }
     .error { color: #c62828; }
     .success { color: #2e7d32; }
+    @media (max-width: 600px) {
+      .profile-container { margin: 16px; padding: 16px; }
+      .header { flex-direction: column; text-align: center; }
+    }
   `],
 })
 export class ProfileComponent {
@@ -88,9 +93,9 @@ export class ProfileComponent {
   message = signal('');
   editing = signal(false);
 
-  private username = this.route.snapshot.paramMap.get('username') ?? '';
+  private username = signal('');
 
-  isOwnProfile = computed(() => this.auth.currentUser()?.username === this.username);
+  isOwnProfile = computed(() => this.auth.currentUser()?.username === this.username());
 
   form = this.fb.nonNullable.group({
     profilePicture: [''],
@@ -99,9 +104,14 @@ export class ProfileComponent {
   });
 
   constructor() {
-    this.userService.getProfile(this.username).subscribe({
-      next: (p) => this.setProfile(p),
-      error: () => this.error.set('User not found.'),
+    this.route.paramMap.pipe(takeUntilDestroyed()).subscribe((params) => {
+      const username = params.get('username') ?? '';
+      this.username.set(username);
+      this.profile.set(null);
+      this.error.set('');
+      this.message.set('');
+      this.editing.set(false);
+      this.loadProfile(username);
     });
   }
 
@@ -122,6 +132,13 @@ export class ProfileComponent {
       this.setProfile(p);
     }
     this.editing.set(false);
+  }
+
+  private loadProfile(username: string): void {
+    this.userService.getProfile(username).subscribe({
+      next: (p) => this.setProfile(p),
+      error: () => this.error.set('User not found.'),
+    });
   }
 
   private setProfile(p: Profile): void {

@@ -32,4 +32,5 @@ public interface RecipeRepository extends JpaRepository<Recipe, Long> {
             WHERE r.is_removed = false
             """, nativeQuery = true)
     long countPopular();
+    long countByAuthor_IdAndRemovedFalse(Long authorId);
 }

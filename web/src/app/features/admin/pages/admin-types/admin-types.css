@@ -130,3 +130,35 @@ p.error {
   text-transform: uppercase;
   color: var(--muted);
 }
+
+@media (max-width: 600px) {
+  .toolbar-actions {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .toolbar-actions input {
+    width: 100%;
+  }
+
+  table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .actions-column {
+    width: auto;
+  }
+
+  .actions-column button {
+    margin: 4px 0 0 6px;
+    padding: 6px 10px;
+  }
+
+  .pagination {
+    flex-direction: column;
+    gap: 10px;
+  }
+}

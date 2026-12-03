@@ -47,6 +47,17 @@ h3 {
   margin-top: 0;
 }
 
+.author-link {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px dashed var(--muted);
+}
+
+.author-link:hover {
+  color: var(--tomato);
+  border-bottom-color: var(--tomato);
+}
+
 .info {
   display: flex;
   justify-content: space-between;
@@ -58,4 +69,10 @@ h3 {
 
 .rating {
   color: var(--tomato);
+}
+
+@media (max-width: 600px) {
+  .photo {
+    height: 140px;
+  }
 }
