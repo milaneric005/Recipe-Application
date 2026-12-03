@@ -16,3 +16,11 @@
     <p>No recipes found.</p>
   }
 </div>
+
+@if (totalPages() > 1) {
+  <div class="pagination">
+    <button type="button" (click)="previousPage()" [disabled]="page() === 0 || loading()">Prev</button>
+    <span>Page {{ page() + 1 }} of {{ totalPages() }}</span>
+    <button type="button" (click)="nextPage()" [disabled]="page() + 1 >= totalPages() || loading()">Next</button>
+  </div>
+}

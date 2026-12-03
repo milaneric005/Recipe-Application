@@ -1,10 +1,12 @@
 package com.team10.recipes.controller;
 
+import com.team10.recipes.dto.PageResponse;
 import com.team10.recipes.dto.RecipeResponse;
 import com.team10.recipes.service.RecipeService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -25,13 +27,17 @@ public class RecipeController {
     }
 
     @GetMapping("/newest")
-    public List<RecipeResponse> getNewest() {
-        return service.getNewest();
+    public PageResponse<RecipeResponse> getNewest(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "6") int size) {
+        return service.getNewest(page, size);
     }
 
     @GetMapping("/popular")
-    public List<RecipeResponse> getPopular() {
-        return service.getPopular();
+    public PageResponse<RecipeResponse> getPopular(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "6") int size) {
+        return service.getPopular(page, size);
     }
 
     @GetMapping("/{id}")
