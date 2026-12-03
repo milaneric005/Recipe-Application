@@ -8,4 +8,5 @@ export interface Recipe {
   story: string | null;
   averageRating: number | null;
   mainPhotoUrl: string | null;
+  createdAt: string;
 }

@@ -9,6 +9,7 @@
   <h3>{{ recipe().title }}</h3>
   <p class="author">
     by <a class="author-link" [routerLink]="['/profile', recipe().author]">{{ recipe().author }}</a>
+    · {{ recipe().createdAt | date: 'dd.MM.yyyy.' }}
   </p>
 
   <div class="info">

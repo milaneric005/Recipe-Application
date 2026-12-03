@@ -2,6 +2,8 @@ package com.team10.recipes.dto;
 
 import com.team10.recipes.model.Recipe;
 
+import java.time.LocalDateTime;
+
 public record RecipeResponse(
         Long id,
         String title,
@@ -11,7 +13,8 @@ public record RecipeResponse(
         Integer totalTimeMinutes,
         String story,
         Double averageRating,
-        String mainPhotoUrl
+        String mainPhotoUrl,
+        LocalDateTime createdAt
 ) {
     public static RecipeResponse from(Recipe recipe) {
         return new RecipeResponse(
@@ -23,7 +26,8 @@ public record RecipeResponse(
                 recipe.getTotalTimeMinutes(),
                 recipe.getStory(),
                 recipe.getAverageRating(),
-                recipe.getMainPhotoUrl()
+                recipe.getMainPhotoUrl(),
+                recipe.getCreatedAt()
         );
     }
 }

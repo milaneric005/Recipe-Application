@@ -34,6 +34,7 @@ import { AuthService } from '../../services/auth.service';
     button { margin-top: 16px; padding: 10px; border: none; border-radius: 4px; background: #2e7d32; color: #fff; cursor: pointer; }
     button:disabled { background: #9e9e9e; cursor: not-allowed; }
     .error { color: #c62828; }
+    @media (max-width: 600px) { .auth-container { margin: 24px 16px; } }
   `],
 })
 export class LoginComponent {
