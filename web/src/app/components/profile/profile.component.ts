@@ -75,6 +75,10 @@ import { Profile, UserService } from '../../services/user.service';
     .actions { display: flex; gap: 8px; }
     .error { color: #c62828; }
     .success { color: #2e7d32; }
+    @media (max-width: 600px) {
+      .profile-container { margin: 16px; padding: 16px; }
+      .header { flex-direction: column; text-align: center; }
+    }
   `],
 })
 export class ProfileComponent {
