@@ -3,6 +3,7 @@ package com.team10.recipes.service;
 import com.team10.recipes.dto.ProfileResponse;
 import com.team10.recipes.dto.UpdateProfileRequest;
 import com.team10.recipes.model.User;
+import com.team10.recipes.repository.RecipeRepository;
 import com.team10.recipes.repository.UserRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -12,9 +13,11 @@ import org.springframework.web.server.ResponseStatusException;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final RecipeRepository recipeRepository;
 
-    public UserService(UserRepository userRepository) {
+    public UserService(UserRepository userRepository, RecipeRepository recipeRepository) {
         this.userRepository = userRepository;
+        this.recipeRepository = recipeRepository;
     }
 
     public ProfileResponse getProfile(String username) {
@@ -35,13 +38,13 @@ public class UserService {
     }
 
     private ProfileResponse toResponse(User user) {
-        // recipeCount is a placeholder until the Recipe entity exists
+        int recipeCount = (int) recipeRepository.countByAuthor_IdAndRemovedFalse(user.getId());
         return new ProfileResponse(
                 user.getUsername(),
                 user.getProfilePicture(),
                 user.getRegion(),
                 user.getBio(),
-                0
+                recipeCount
         );
     }
 }
