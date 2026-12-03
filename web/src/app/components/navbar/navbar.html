@@ -1,16 +1,9 @@
-<nav class="navbar">
-  <a routerLink="/" class="logo">Recipes<span class="dot">.</span></a>
-  <div class="links">
-    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
-    @if (auth.currentUser(); as user) {
-      <a [routerLink]="['/profile', user.username]" routerLinkActive="active">Profile</a>
-      @if (user.role === 'ADMIN') {
-        <a routerLink="/admin/types" routerLinkActive="active">Admin</a>
-      }
-      <a href="#" (click)="logout(); $event.preventDefault()">Logout</a>
-    } @else {
-      <a routerLink="/login" routerLinkActive="active">Login</a>
-      <a routerLink="/register" routerLinkActive="active">Register</a>
-    }
-  </div>
-</nav>
+@if (confirmingLogout()) {
+  <app-confirm-dialog
+    title="Log out"
+    message="Are you sure you want to log out?"
+    confirmLabel="Log out"
+    (confirmed)="confirmLogout()"
+    (cancelled)="confirmingLogout.set(false)"
+  />
+}

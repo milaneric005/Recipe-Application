@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { Profile, UserService } from '../../services/user.service';
 
@@ -33,7 +33,6 @@ import { Profile, UserService } from '../../services/user.service';
           @if (!editing()) {
             <div class="actions">
               <button type="button" (click)="editing.set(true)">Edit profile</button>
-              <button type="button" class="secondary" (click)="logout()">Log out</button>
             </div>
           } @else {
             <form [formGroup]="form" (ngSubmit)="save()">
@@ -80,7 +79,6 @@ import { Profile, UserService } from '../../services/user.service';
 })
 export class ProfileComponent {
   private route = inject(ActivatedRoute);
-  private router = inject(Router);
   private fb = inject(FormBuilder);
   private userService = inject(UserService);
   auth = inject(AuthService);
@@ -124,11 +122,6 @@ export class ProfileComponent {
       this.setProfile(p);
     }
     this.editing.set(false);
-  }
-
-  logout(): void {
-    this.auth.logout();
-    this.router.navigate(['/login']);
   }
 
   private setProfile(p: Profile): void {
