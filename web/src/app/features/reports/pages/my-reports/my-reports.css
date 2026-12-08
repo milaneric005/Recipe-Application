@@ -1,0 +1,109 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.filter-tag {
+  background: transparent;
+  padding: 4px 10px;
+}
+
+.filter-tag:hover,
+.filter-tag.active {
+  background: transparent;
+  color: var(--tomato);
+  border-color: var(--tomato);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.report.closed {
+  border-left-color: var(--line);
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.type {
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+h3 {
+  margin: 2px 0 0;
+}
+
+.status {
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border: 1px solid currentColor;
+  white-space: nowrap;
+}
+
+.status-new {
+  color: var(--olive);
+}
+
+.status-accepted {
+  color: var(--tomato);
+}
+
+.status-rejected,
+.status-withdrawn {
+  color: var(--muted);
+}
+
+.reason {
+  margin: 12px 0;
+}
+
+.rejection {
+  background: var(--paper);
+  border-left: 3px solid var(--muted);
+  padding: 8px 12px;
+  font-size: 14px;
+}
+
+.bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  border-top: 1px dashed var(--line);
+  padding-top: 10px;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.error {
+  color: var(--tomato);
+}
+
+@media (max-width: 600px) {
+  .top,
+  .bottom {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .bottom button {
+    width: 100%;
+  }
+}
