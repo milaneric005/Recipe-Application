@@ -14,6 +14,12 @@ export const routes: Routes = [
   { path: 'register', component: RegisterComponent },
   { path: 'profile/:username', component: ProfileComponent, canActivate: [authGuard] },
   {
+    path: 'my-reports',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/reports/pages/my-reports/my-reports').then((m) => m.MyReports),
+  },
+  {
     path: 'admin',
     canMatch: [adminGuard],
     loadChildren: () => import('./features/admin/admin.routes').then((m) => m.adminRoutes),
