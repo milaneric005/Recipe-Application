@@ -1,0 +1,37 @@
+<app-confirm-dialog
+  title="Report content"
+  [message]="targetTitle() ? `What is wrong with '${targetTitle()}'?` : 'What is wrong with this content?'"
+  [confirmLabel]="sending() ? 'Sending...' : 'Report'"
+  [confirmDisabled]="!canSend() || sending()"
+  (confirmed)="send()"
+  (cancelled)="closed.emit()"
+>
+  <form class="report-form" (submit)="$event.preventDefault(); send()">
+    <label for="report-reason">Reason</label>
+    <select id="report-reason" [formControl]="reasonControl">
+      <option value="" disabled>Choose a reason</option>
+      @for (reason of reasons; track reason) {
+        <option [value]="reason">{{ reason }}</option>
+      }
+    </select>
+
+    <label for="report-details">
+      Details
+      @if (reasonControl.value !== 'Other') {
+        <span class="optional">(optional)</span>
+      }
+    </label>
+    <textarea
+      id="report-details"
+      rows="4"
+      [attr.maxlength]="maxDetails"
+      placeholder="Tell us a bit more..."
+      [formControl]="detailsControl"
+    ></textarea>
+    <small class="counter">{{ detailsControl.value.length }}/{{ maxDetails }}</small>
+
+    @if (error()) {
+      <small class="error" role="alert">{{ error() }}</small>
+    }
+  </form>
+</app-confirm-dialog>
