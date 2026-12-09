@@ -20,6 +20,14 @@ export const routes: Routes = [
       import('./features/reports/pages/my-reports/my-reports').then((m) => m.MyReports),
   },
   {
+    path: 'category-suggestions',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/category-suggestions/pages/suggest-category/suggest-category').then(
+        (m) => m.SuggestCategory,
+      ),
+  },
+  {
     path: 'admin',
     canMatch: [adminGuard],
     loadChildren: () => import('./features/admin/admin.routes').then((m) => m.adminRoutes),
