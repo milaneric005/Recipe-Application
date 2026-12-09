@@ -15,6 +15,7 @@ public record ReportResponse(
         String reason,
         ReportStatus status,
         String rejectionReason,
+        String handledBy,
         OffsetDateTime createdAt,
         OffsetDateTime handledAt
 ) {
@@ -28,6 +29,7 @@ public record ReportResponse(
                 report.getReason(),
                 report.getStatus(),
                 report.getRejectionReason(),
+                report.getHandledBy() != null ? report.getHandledBy().getUsername() : null,
                 report.getCreatedAt(),
                 report.getHandledAt()
         );
