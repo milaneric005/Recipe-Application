@@ -9,6 +9,7 @@
       }
       @if (user.role === 'ADMIN') {
         <a routerLink="/admin/types" routerLinkActive="active">Admin</a>
+        <a routerLink="/admin/reports" routerLinkActive="active">Reports</a>
       }
       <a href="#" (click)="logout(); $event.preventDefault()">Logout</a>
     } @else {
