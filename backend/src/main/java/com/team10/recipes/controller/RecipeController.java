@@ -26,6 +26,11 @@ public class RecipeController {
         return service.getAll();
     }
 
+    @GetMapping("/author/{username}")
+    public List<RecipeResponse> getByAuthor(@PathVariable String username) {
+        return service.getByAuthor(username);
+    }
+
     @GetMapping("/newest")
     public PageResponse<RecipeResponse> getNewest(
             @RequestParam(defaultValue = "0") int page,

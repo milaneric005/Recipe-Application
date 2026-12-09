@@ -37,6 +37,14 @@ public class RecipeService {
     }
 
     @Transactional(readOnly = true)
+    public List<RecipeResponse> getByAuthor(String username) {
+        return repository.findByAuthor_UsernameIgnoreCaseAndRemovedFalseOrderByCreatedAtDesc(username)
+                .stream()
+                .map(RecipeResponse::from)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
     public PageResponse<RecipeResponse> getNewest(int page, int size) {
         int safePage = Math.max(page, 0);
         int safeSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
