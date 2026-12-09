@@ -1,0 +1,141 @@
+<section class="container admin-reports">
+  <h1>Reports</h1>
+
+  <div class="filters">
+    @for (f of filters; track f.key) {
+      <button
+        type="button"
+        class="tag filter-tag"
+        [class.active]="filter() === f.key"
+        (click)="selectFilter(f.key)"
+      >
+        {{ f.label }}
+      </button>
+    }
+  </div>
+
+  <div class="card">
+    <div class="toolbar">
+      <h2>{{ filter() === 'active' ? 'Waiting for review' : 'Handled reports' }}</h2>
+      <span class="muted">{{ reports().length }} reports</span>
+    </div>
+
+    @if (notice()) {
+      <p class="notice" role="status">{{ notice() }}</p>
+    }
+    @if (actionError()) {
+      <p class="error" role="alert">{{ actionError() }}</p>
+    }
+    @if (loadError()) {
+      <p class="error" role="alert">{{ loadError() }}</p>
+    }
+
+    <table>
+      <thead>
+        <tr>
+          <th>Content</th>
+          <th>Reported by</th>
+          <th>Reason</th>
+          <th>{{ filter() === 'active' ? 'Reported' : 'Status' }}</th>
+          <th class="actions-column">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (report of reports(); track report.id) {
+          <tr [class.expanded]="expandedId() === report.id">
+            <td>
+              <span class="type">{{ typeLabel(report) }}</span>
+              <div class="title">{{ report.targetTitle }}</div>
+            </td>
+            <td>{{ report.reporter }}</td>
+            <td class="reason-cell">{{ report.reason }}</td>
+            <td>
+              @if (filter() === 'active') {
+                {{ report.createdAt | date: 'dd.MM.yyyy. HH:mm' }}
+              } @else {
+                <span [class]="'status status-' + report.status.toLowerCase()">
+                  {{ statusLabel(report.status) }}
+                </span>
+              }
+            </td>
+            <td class="actions-column">
+              <button type="button" class="tag link-btn" (click)="toggleDetails(report)">
+                {{ expandedId() === report.id ? 'Hide' : 'Details' }}
+              </button>
+              @if (report.status === 'NEW') {
+                <button type="button" (click)="askAccept(report)">Accept</button>
+                <button type="button" class="secondary" (click)="askReject(report)">Reject</button>
+              }
+            </td>
+          </tr>
+          @if (expandedId() === report.id) {
+            <tr class="details-row">
+              <td colspan="5">
+                <dl class="details">
+                  <dt>Content</dt>
+                  <dd>{{ typeLabel(report) }} #{{ report.targetId }} – {{ report.targetTitle }}</dd>
+                  <dt>Reported by</dt>
+                  <dd>{{ report.reporter }}, {{ report.createdAt | date: 'dd.MM.yyyy. HH:mm' }}</dd>
+                  <dt>Reason</dt>
+                  <dd class="full-reason">{{ report.reason }}</dd>
+                  <dt>Status</dt>
+                  <dd>{{ statusLabel(report.status) }}</dd>
+                  @if (report.handledBy) {
+                    <dt>Handled by</dt>
+                    <dd>{{ report.handledBy }}, {{ report.handledAt | date: 'dd.MM.yyyy. HH:mm' }}</dd>
+                  }
+                  @if (report.rejectionReason) {
+                    <dt>Rejection reason</dt>
+                    <dd class="full-reason">{{ report.rejectionReason }}</dd>
+                  }
+                </dl>
+              </td>
+            </tr>
+          }
+        } @empty {
+          <tr>
+            <td class="empty" colspan="5">
+              {{ loading() ? 'Loading...' : filter() === 'active' ? 'No reports waiting. 🎉' : 'No handled reports yet.' }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (accepting(); as report) {
+    <app-confirm-dialog
+      title="Accept report"
+      [message]="`'${report.targetTitle}' will be removed and hidden from all users. All open reports for it will be closed.`"
+      [confirmLabel]="busy() ? 'Accepting...' : 'Accept & remove'"
+      [confirmDisabled]="busy()"
+      (confirmed)="confirmAccept()"
+      (cancelled)="accepting.set(null)"
+    />
+  }
+
+  @if (rejecting(); as report) {
+    <app-confirm-dialog
+      title="Reject report"
+      [message]="`Tell ${report.reporter} why the report for '${report.targetTitle}' is rejected.`"
+      [confirmLabel]="busy() ? 'Rejecting...' : 'Reject'"
+      [confirmDisabled]="rejectInvalid() || busy()"
+      (confirmed)="confirmReject()"
+      (cancelled)="rejecting.set(null)"
+    >
+      <form class="reject-form" (submit)="$event.preventDefault(); confirmReject()">
+        <label for="reject-reason">Rejection reason</label>
+        <textarea
+          id="reject-reason"
+          rows="4"
+          [attr.maxlength]="maxReason"
+          [formControl]="rejectControl"
+        ></textarea>
+        <small class="counter">{{ rejectControl.value.length }}/{{ maxReason }}</small>
+        @if (rejectControl.touched && rejectInvalid()) {
+          <small class="error">Rejection reason is required.</small>
+        }
+      </form>
+    </app-confirm-dialog>
+  }
+</section>

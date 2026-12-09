@@ -11,6 +11,7 @@ export interface Report {
   reason: string;
   status: ReportStatus;
   rejectionReason: string | null;
+  handledBy: string | null;
   createdAt: string;
   handledAt: string | null;
 }

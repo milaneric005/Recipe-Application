@@ -1,0 +1,245 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.filter-tag {
+  background: transparent;
+  padding: 4px 10px;
+}
+
+.filter-tag:hover,
+.filter-tag.active {
+  background: transparent;
+  color: var(--tomato);
+  border-color: var(--tomato);
+}
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.toolbar h2 {
+  margin: 0;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th {
+  text-align: left;
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 10px 8px;
+  border-bottom: 2px solid var(--ink);
+}
+
+td {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+tr.expanded td {
+  border-bottom: none;
+}
+
+.type {
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.title {
+  font-weight: 500;
+}
+
+.reason-cell {
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.actions-column {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.actions-column button {
+  margin-left: 8px;
+}
+
+.link-btn {
+  background: transparent;
+  padding: 4px 10px;
+}
+
+.link-btn:hover {
+  background: transparent;
+  color: var(--tomato);
+  border-color: var(--tomato);
+}
+
+.secondary {
+  background: var(--ink);
+}
+
+.secondary:hover {
+  background: var(--muted);
+}
+
+.status {
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border: 1px solid currentColor;
+}
+
+.status-accepted {
+  color: var(--tomato);
+}
+
+.status-rejected,
+.status-withdrawn {
+  color: var(--muted);
+}
+
+.status-new {
+  color: var(--olive);
+}
+
+.details-row td {
+  background: var(--paper);
+}
+
+.details {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 6px 16px;
+  margin: 0;
+}
+
+.details dt {
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.details dd {
+  margin: 0;
+}
+
+.full-reason {
+  white-space: pre-wrap;
+}
+
+.empty {
+  text-align: center;
+  color: var(--muted);
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.notice {
+  color: var(--olive);
+  margin: 0 0 12px;
+}
+
+.error {
+  color: var(--tomato);
+}
+
+p.error {
+  margin: 0 0 12px;
+}
+
+.reject-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.reject-form label {
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.reject-form textarea {
+  resize: vertical;
+  border: 1px solid var(--line);
+  border-bottom: 2px solid var(--ink);
+}
+
+.counter {
+  align-self: flex-end;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+  background-color: var(--tomato);
+}
+
+@media (max-width: 600px) {
+  table,
+  thead,
+  tbody,
+  tr,
+  td {
+    display: block;
+    width: 100%;
+  }
+
+  thead {
+    display: none;
+  }
+
+  tr {
+    border-bottom: 1px solid var(--line);
+    padding: 8px 0;
+  }
+
+  td {
+    border-bottom: none;
+    padding: 4px 0;
+  }
+
+  .reason-cell {
+    max-width: none;
+    white-space: normal;
+  }
+
+  .actions-column {
+    text-align: left;
+    white-space: normal;
+  }
+
+  .actions-column button {
+    margin: 6px 6px 0 0;
+  }
+
+  .details {
+    grid-template-columns: 1fr;
+  }
+}
