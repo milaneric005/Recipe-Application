@@ -1,10 +1,15 @@
 package com.team10.recipes.service;
 
 import com.team10.recipes.dto.CreateReportRequest;
+import com.team10.recipes.dto.RejectReportRequest;
 import com.team10.recipes.dto.ReportResponse;
+import com.team10.recipes.model.NotificationTargetType;
+import com.team10.recipes.model.NotificationType;
+import com.team10.recipes.model.Recipe;
 import com.team10.recipes.model.Report;
 import com.team10.recipes.model.ReportStatus;
 import com.team10.recipes.model.ReportTargetType;
+import com.team10.recipes.model.Role;
 import com.team10.recipes.model.User;
 import com.team10.recipes.repository.RecipeRepository;
 import com.team10.recipes.repository.ReportRepository;
@@ -14,22 +19,31 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.OffsetDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
 public class ReportService {
 
+    private static final List<ReportStatus> HANDLED = List.of(ReportStatus.ACCEPTED, ReportStatus.REJECTED);
+
     private final ReportRepository reportRepository;
     private final RecipeRepository recipeRepository;
     private final UserRepository userRepository;
+    private final NotificationService notificationService;
 
     public ReportService(ReportRepository reportRepository,
                          RecipeRepository recipeRepository,
-                         UserRepository userRepository) {
+                         UserRepository userRepository,
+                         NotificationService notificationService) {
         this.reportRepository = reportRepository;
         this.recipeRepository = recipeRepository;
         this.userRepository = userRepository;
+        this.notificationService = notificationService;
     }
+
+    // ---------- user (9) ----------
 
     @Transactional
     public ReportResponse create(String username, CreateReportRequest request) {
@@ -46,7 +60,7 @@ public class ReportService {
         report.setTarget(request.targetType(), request.targetId());
         report.setReason(request.reason().trim());
 
-        Report saved = reportRepository.saveAndFlush(reportRepository.save(report));
+        Report saved = reportRepository.saveAndFlush(report);
         return toResponse(reportRepository.findById(saved.getId()).orElseThrow());
     }
 
@@ -74,6 +88,68 @@ public class ReportService {
         return toResponse(report);
     }
 
+    // ---------- admin (9.1) ----------
+
+    @Transactional(readOnly = true)
+    public List<ReportResponse> getAllForAdmin(String username, String status) {
+        requireAdmin(username);
+        List<Report> reports = "handled".equalsIgnoreCase(status)
+                ? reportRepository.findByStatusInOrderByHandledAtDesc(HANDLED)
+                : reportRepository.findByStatusOrderByCreatedAtAsc(ReportStatus.NEW);
+        return reports.stream().map(this::toResponse).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public ReportResponse getOneForAdmin(String username, Long reportId) {
+        requireAdmin(username);
+        return toResponse(findReport(reportId));
+    }
+
+    @Transactional
+    public ReportResponse accept(String username, Long reportId) {
+        User admin = requireAdmin(username);
+        Report report = findNewReport(reportId);
+        String title = targetTitle(report);
+
+        removeTarget(report);
+
+        List<Report> toClose = new ArrayList<>(
+                reportRepository.findByTarget(report.getTargetType(), report.getTargetId(), ReportStatus.NEW));
+        if (!toClose.contains(report)) {
+            toClose.add(report);
+        }
+
+        OffsetDateTime now = OffsetDateTime.now();
+        for (Report r : toClose) {
+            r.setStatus(ReportStatus.ACCEPTED);
+            r.setHandledBy(admin);
+            r.setHandledAt(now);
+            notificationService.notify(r.getReporter(), NotificationType.REPORT_STATUS,
+                    "Your report for \"" + title + "\" was accepted. The content has been removed.",
+                    NotificationTargetType.REPORT, r.getId());
+        }
+        return toResponse(report);
+    }
+
+    @Transactional
+    public ReportResponse reject(String username, Long reportId, RejectReportRequest request) {
+        User admin = requireAdmin(username);
+        Report report = findNewReport(reportId);
+        String reason = request.rejectionReason().trim();
+
+        report.setStatus(ReportStatus.REJECTED);
+        report.setRejectionReason(reason);
+        report.setHandledBy(admin);
+        report.setHandledAt(OffsetDateTime.now());
+
+        notificationService.notify(report.getReporter(), NotificationType.REPORT_STATUS,
+                "Your report for \"" + targetTitle(report) + "\" was rejected. Reason: " + reason,
+                NotificationTargetType.REPORT, report.getId());
+        return toResponse(report);
+    }
+
+    // ---------- helpers ----------
+
     private void checkTargetExists(ReportTargetType type, Long targetId) {
         boolean exists = switch (type) {
             case RECIPE -> recipeRepository.findById(targetId).filter(r -> !r.isRemoved()).isPresent();
@@ -85,11 +161,38 @@ public class ReportService {
         }
     }
 
+    private void removeTarget(Report report) {
+        Long targetId = report.getTargetId();
+        if (targetId == null) {
+            return;
+        }
+        switch (report.getTargetType()) {
+            case RECIPE -> recipeRepository.findById(targetId).ifPresent(recipe -> recipe.setRemoved(true));
+            case COMMENT -> reportRepository.removeComment(targetId);
+            case PHOTO -> reportRepository.removePhoto(targetId);
+        }
+    }
+
+    private Report findReport(Long reportId) {
+        return reportRepository.findById(reportId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Report not found"));
+    }
+
+    private Report findNewReport(Long reportId) {
+        Report report = findReport(reportId);
+        if (report.getStatus() != ReportStatus.NEW) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "This report has already been handled");
+        }
+        return report;
+    }
+
     private String targetTitle(Report report) {
         return switch (report.getTargetType()) {
-            case RECIPE -> recipeRepository.findById(report.getTargetRecipeId())
-                    .map(r -> r.getTitle())
-                    .orElse("Deleted recipe");
+            case RECIPE -> report.getTargetRecipeId() == null
+                    ? "Deleted recipe"
+                    : recipeRepository.findById(report.getTargetRecipeId())
+                        .map(Recipe::getTitle)
+                        .orElse("Deleted recipe");
             case COMMENT -> "Comment #" + report.getTargetCommentId();
             case PHOTO -> "Photo #" + report.getTargetPhotoId();
         };
@@ -97,6 +200,14 @@ public class ReportService {
 
     private ReportResponse toResponse(Report report) {
         return ReportResponse.from(report, targetTitle(report));
+    }
+
+    private User requireAdmin(String username) {
+        User user = findUser(username);
+        if (user.getRole() != Role.ADMIN) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only administrators can manage reports");
+        }
+        return user;
     }
 
     private User findUser(String username) {
