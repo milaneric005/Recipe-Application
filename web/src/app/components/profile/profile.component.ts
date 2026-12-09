@@ -4,11 +4,14 @@ import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { Profile, UserService } from '../../services/user.service';
+import { RecipeService } from '../../features/recipes/services/recipe.service';
+import { RecipeCard } from '../../shared/components/recipe-card/recipe-card';
+import { Recipe } from '../../shared/models/recipe';
 
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, RecipeCard],
   template: `
     <div class="profile-container">
       @if (error()) {
@@ -61,6 +64,24 @@ import { Profile, UserService } from '../../services/user.service';
         }
       }
     </div>
+
+    @if (profile()) {
+      <section class="recipes">
+        <div class="recipes-header">
+          <h2>{{ isOwnProfile() ? 'My recipes' : 'Recipes' }}</h2>
+          @if (isOwnProfile()) {
+            <a class="new-recipe" routerLink="/recipes/new">+ New recipe</a>
+          }
+        </div>
+        <div class="recipe-list">
+          @for (recipe of recipes(); track recipe.id) {
+            <app-recipe-card [recipe]="recipe" />
+          } @empty {
+            <p class="meta">No recipes yet.</p>
+          }
+        </div>
+      </section>
+    }
   `,
   styles: [`
     .profile-container { max-width: 560px; margin: 40px auto; padding: 24px; border: 1px solid #ddd; border-radius: 8px; }
@@ -76,8 +97,13 @@ import { Profile, UserService } from '../../services/user.service';
     .actions { display: flex; gap: 8px; }
     .error { color: #c62828; }
     .success { color: #2e7d32; }
+    .recipes { max-width: 1100px; margin: 0 auto 40px; padding: 0 24px; }
+    .recipes-header { display: flex; justify-content: space-between; align-items: center; }
+    .new-recipe { color: var(--tomato); }
+    .recipe-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; }
     @media (max-width: 600px) {
       .profile-container { margin: 16px; padding: 16px; }
+      .recipes { padding: 0 16px; }
       .header { flex-direction: column; text-align: center; }
     }
   `],
@@ -86,9 +112,11 @@ export class ProfileComponent {
   private route = inject(ActivatedRoute);
   private fb = inject(FormBuilder);
   private userService = inject(UserService);
+  private recipeService = inject(RecipeService);
   auth = inject(AuthService);
 
   profile = signal<Profile | null>(null);
+  recipes = signal<Recipe[]>([]);
   error = signal('');
   message = signal('');
   editing = signal(false);
@@ -111,7 +139,12 @@ export class ProfileComponent {
       this.error.set('');
       this.message.set('');
       this.editing.set(false);
+      this.recipes.set([]);
       this.loadProfile(username);
+      this.recipeService.getByAuthor(username).subscribe({
+        next: (recipes) => this.recipes.set(recipes),
+        error: () => this.recipes.set([]),
+      });
     });
   }
 

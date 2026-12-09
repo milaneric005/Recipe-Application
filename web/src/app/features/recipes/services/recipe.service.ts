@@ -14,6 +14,10 @@ export class RecipeService {
     return this.http.get<Page<Recipe>>(`${this.url}/popular`, { params: this.pageParams(page, size) });
   }
 
+  getByAuthor(username: string): Observable<Recipe[]> {
+    return this.http.get<Recipe[]>(`${this.url}/author/${encodeURIComponent(username)}`);
+  }
+
   getNewest(page: number, size: number): Observable<Page<Recipe>> {
     return this.http.get<Page<Recipe>>(`${this.url}/newest`, { params: this.pageParams(page, size) });
   }
