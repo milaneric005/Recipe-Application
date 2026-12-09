@@ -1,0 +1,75 @@
+<section class="container">
+  <h1>My reports</h1>
+
+  <div class="filters">
+    @for (f of filters; track f.key) {
+      <button
+        type="button"
+        class="tag filter-tag"
+        [class.active]="filter() === f.key"
+        (click)="filter.set(f.key)"
+      >
+        {{ f.label }}
+      </button>
+    }
+  </div>
+
+  @if (actionError()) {
+    <p class="error" role="alert">{{ actionError() }}</p>
+  }
+
+  @if (loading()) {
+    <p class="muted">Loading...</p>
+  } @else if (loadError()) {
+    <p class="error" role="alert">{{ loadError() }}</p>
+  } @else {
+    <div class="list">
+      @for (report of visibleReports(); track report.id) {
+        <article class="card report" [class.closed]="report.status !== 'NEW'">
+          <div class="top">
+            <div>
+              <span class="type">{{ typeLabel(report) }}</span>
+              <h3>{{ report.targetTitle }}</h3>
+            </div>
+            <span class="status" [class]="'status-' + report.status.toLowerCase()">
+              {{ statusLabel(report.status) }}
+            </span>
+          </div>
+
+          <p class="reason">{{ report.reason }}</p>
+
+          @if (report.status === 'REJECTED' && report.rejectionReason) {
+            <p class="rejection"><strong>Admin:</strong> {{ report.rejectionReason }}</p>
+          }
+
+          <div class="bottom">
+            <span class="muted">
+              Reported {{ report.createdAt | date: 'dd.MM.yyyy. HH:mm' }}
+              @if (report.handledAt) {
+                · closed {{ report.handledAt | date: 'dd.MM.yyyy.' }}
+              }
+            </span>
+            @if (report.status === 'NEW') {
+              <button type="button" (click)="askWithdraw(report)">Withdraw</button>
+            }
+          </div>
+        </article>
+      } @empty {
+        <p class="muted">
+          {{ filter() === 'ALL' ? "You haven't reported anything yet." : 'No reports here.' }}
+        </p>
+      }
+    </div>
+  }
+
+  @if (withdrawing(); as report) {
+    <app-confirm-dialog
+      title="Withdraw report"
+      [message]="`Withdraw your report for '${report.targetTitle}'?`"
+      [confirmLabel]="busy() ? 'Withdrawing...' : 'Withdraw'"
+      [confirmDisabled]="busy()"
+      (confirmed)="confirmWithdraw()"
+      (cancelled)="withdrawing.set(null)"
+    />
+  }
+</section>

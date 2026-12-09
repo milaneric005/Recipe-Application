@@ -22,4 +22,24 @@
       }
     </span>
   </div>
+
+  @if (canReport()) {
+    <div class="report-row">
+      @if (reported()) {
+        <span class="reported">Reported ✓</span>
+      } @else {
+        <button type="button" class="report-btn" (click)="reporting.set(true)">⚑ Report</button>
+      }
+    </div>
+  }
 </div>
+
+@if (reporting()) {
+  <app-report-dialog
+    targetType="RECIPE"
+    [targetId]="recipe().id"
+    [targetTitle]="recipe().title"
+    (reported)="onReported()"
+    (closed)="reporting.set(false)"
+  />
+}

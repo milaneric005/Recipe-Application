@@ -71,6 +71,31 @@ h3 {
   color: var(--tomato);
 }
 
+.report-row {
+  display: flex;
+  justify-content: flex-end;
+  margin: 8px 18px 0;
+}
+
+.report-btn {
+  background: transparent;
+  color: var(--muted);
+  padding: 2px 0;
+  font-size: 11px;
+}
+
+.report-btn:hover {
+  background: transparent;
+  color: var(--tomato);
+}
+
+.reported {
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--olive);
+}
+
 @media (max-width: 600px) {
   .photo {
     height: 140px;

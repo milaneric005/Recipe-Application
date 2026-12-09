@@ -1,0 +1,34 @@
+.report-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+label {
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 8px;
+}
+
+.optional {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+textarea {
+  resize: vertical;
+  border: 1px solid var(--line);
+  border-bottom: 2px solid var(--ink);
+}
+
+.counter {
+  align-self: flex-end;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.error {
+  color: var(--tomato);
+}
