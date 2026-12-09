@@ -1,4 +1,4 @@
-<div class="card recipe-card">
+<div class="card recipe-card" (click)="open()">
   @if (recipe().mainPhotoUrl) {
     <img class="photo" [src]="recipe().mainPhotoUrl" [alt]="recipe().title" />
   } @else {
@@ -6,9 +6,9 @@
   }
 
   <span class="tag">{{ recipe().dishType }}</span>
-  <h3>{{ recipe().title }}</h3>
+  <h3><a class="title-link" [routerLink]="['/recipes', recipe().id]" (click)="$event.stopPropagation()">{{ recipe().title }}</a></h3>
   <p class="author">
-    by <a class="author-link" [routerLink]="['/profile', recipe().author]">{{ recipe().author }}</a>
+    by <a class="author-link" [routerLink]="['/profile', recipe().author]" (click)="$event.stopPropagation()">{{ recipe().author }}</a>
     · {{ recipe().createdAt | date: 'dd.MM.yyyy.' }}
   </p>
 
@@ -24,7 +24,7 @@
   </div>
 
   @if (canReport()) {
-    <div class="report-row">
+    <div class="report-row" (click)="$event.stopPropagation()">
       @if (reported()) {
         <span class="reported">Reported ✓</span>
       } @else {

@@ -1,4 +1,5 @@
 .recipe-card {
+  cursor: pointer;
   padding: 0 0 14px;
   overflow: hidden;
   display: flex;
@@ -100,4 +101,12 @@ h3 {
   .photo {
     height: 140px;
   }
+}
+.title-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.recipe-card:hover .title-link {
+  color: var(--tomato);
 }

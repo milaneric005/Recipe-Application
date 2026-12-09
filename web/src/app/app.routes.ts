@@ -10,6 +10,23 @@ export const routes: Routes = [
     path: '',
     loadComponent: () => import('./features/recipes/pages/home/home').then((m) => m.Home),
   },
+  {
+    path: 'recipes/new',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/recipes/pages/recipe-form/recipe-form').then((m) => m.RecipeForm),
+  },
+  {
+    path: 'recipes/:id/edit',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/recipes/pages/recipe-form/recipe-form').then((m) => m.RecipeForm),
+  },
+  {
+    path: 'recipes/:id',
+    loadComponent: () =>
+      import('./features/recipes/pages/recipe-details/recipe-details').then((m) => m.RecipeDetails),
+  },
   { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },
   { path: 'profile/:username', component: ProfileComponent, canActivate: [authGuard] },

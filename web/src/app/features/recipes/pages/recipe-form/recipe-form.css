@@ -1,0 +1,89 @@
+.recipe-form {
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+label {
+  margin-top: 10px;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+h2 {
+  margin: 20px 0 4px;
+}
+
+.row {
+  display: flex;
+  gap: 16px;
+}
+
+.field {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.line {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr auto;
+  gap: 8px;
+  align-items: end;
+}
+
+.remove,
+.add {
+  background: transparent;
+  color: var(--muted);
+}
+
+.remove:hover,
+.add:hover {
+  background: transparent;
+  color: var(--tomato);
+}
+
+.add {
+  align-self: flex-start;
+  padding-left: 0;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.cancel {
+  color: var(--muted);
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.error {
+  color: var(--tomato);
+}
+
+@media (max-width: 600px) {
+  .row {
+    flex-direction: column;
+  }
+
+  .line {
+    grid-template-columns: 1fr 1fr;
+  }
+}

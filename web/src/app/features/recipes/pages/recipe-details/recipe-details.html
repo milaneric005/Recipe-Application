@@ -1,0 +1,82 @@
+<section class="container">
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+    <a routerLink="/">Back to recipes</a>
+  } @else if (recipe(); as r) {
+    <article class="card recipe">
+      @if (r.mainPhotoUrl) {
+        <img class="photo" [src]="r.mainPhotoUrl" [alt]="r.title" />
+      }
+
+      <span class="tag">{{ r.dishType }}</span>
+      <h1>{{ r.title }}</h1>
+      <p class="meta">
+        by <a [routerLink]="['/profile', r.author]">{{ r.author }}</a>
+        · {{ r.createdAt | date: 'dd.MM.yyyy.' }}
+        · {{ r.totalTimeMinutes }} min · {{ r.servings }} servings
+        · @if (r.averageRating !== null) { ★ {{ r.averageRating | number: '1.1-1' }} } @else { No ratings }
+      </p>
+
+      @if (r.story) {
+        <p class="story">{{ r.story }}</p>
+      }
+
+      <h2>Ingredients</h2>
+      <ul class="ingredients">
+        @for (line of r.ingredients; track $index) {
+          <li>
+            <span>{{ line.name }}</span>
+            <span class="amount">
+              @if (line.quantity !== null) {
+                {{ line.quantity }} {{ line.unit }}
+              } @else {
+                to taste
+              }
+            </span>
+          </li>
+        }
+      </ul>
+
+      @if (actionError()) {
+        <p class="error" role="alert">{{ actionError() }}</p>
+      }
+
+      <div class="actions">
+        @if (isAuthor()) {
+          <a class="btn" [routerLink]="['/recipes', r.id, 'edit']">Edit</a>
+          <button type="button" class="secondary" (click)="deleting.set(true)">Delete</button>
+        }
+        @if (canReport()) {
+          @if (reported()) {
+            <span class="reported">Reported ✓</span>
+          } @else {
+            <button type="button" class="report-btn" (click)="reporting.set(true)">⚑ Report</button>
+          }
+        }
+      </div>
+    </article>
+
+    @if (reporting()) {
+      <app-report-dialog
+        targetType="RECIPE"
+        [targetId]="r.id"
+        [targetTitle]="r.title"
+        (reported)="onReported()"
+        (closed)="reporting.set(false)"
+      />
+    }
+
+    @if (deleting()) {
+      <app-confirm-dialog
+        title="Delete recipe"
+        [message]="`Delete '${r.title}'? This cannot be undone.`"
+        [confirmLabel]="busy() ? 'Deleting...' : 'Delete'"
+        [confirmDisabled]="busy()"
+        (confirmed)="confirmDelete()"
+        (cancelled)="deleting.set(false)"
+      />
+    }
+  } @else {
+    <p class="muted">Loading...</p>
+  }
+</section>
