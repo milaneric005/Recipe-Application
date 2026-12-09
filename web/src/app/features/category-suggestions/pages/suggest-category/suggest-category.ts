@@ -1,0 +1,105 @@
+import { Component, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { apiErrorMessage } from '../../../../shared/api-error';
+import {
+  CategorySuggestion,
+  CategorySuggestionStatus,
+} from '../../../../shared/models/category-suggestion';
+import { CategorySuggestionService } from '../../services/category-suggestion.service';
+
+@Component({
+  selector: 'app-suggest-category',
+  imports: [DatePipe, ReactiveFormsModule],
+  templateUrl: './suggest-category.html',
+  styleUrl: './suggest-category.css',
+})
+export class SuggestCategory {
+  private readonly fb = inject(FormBuilder);
+  private readonly suggestionService = inject(CategorySuggestionService);
+
+  readonly maxItem = 150;
+  readonly maxName = 100;
+  readonly maxExplanation = 1000;
+
+  readonly form = this.fb.nonNullable.group({
+    itemName: [
+      '',
+      [Validators.required, Validators.maxLength(this.maxItem), Validators.pattern(/\S/)],
+    ],
+    suggestedName: [
+      '',
+      [Validators.required, Validators.maxLength(this.maxName), Validators.pattern(/\S/)],
+    ],
+    explanation: ['', [Validators.maxLength(this.maxExplanation)]],
+  });
+
+  readonly sending = signal(false);
+  readonly submitError = signal('');
+  readonly success = signal('');
+
+  readonly suggestions = signal<CategorySuggestion[]>([]);
+  readonly loading = signal(true);
+  readonly loadError = signal('');
+
+  private readonly statusLabels: Record<CategorySuggestionStatus, string> = {
+    PENDING: 'Pending',
+    ACCEPTED: 'Accepted',
+    REJECTED: 'Rejected',
+    ALTERNATIVE: 'Other category',
+  };
+
+  constructor() {
+    this.load();
+  }
+
+  load(): void {
+    this.loading.set(true);
+    this.loadError.set('');
+    this.suggestionService.getMine().subscribe({
+      next: (suggestions) => {
+        this.suggestions.set(suggestions);
+        this.loading.set(false);
+      },
+      error: (err) => {
+        this.loadError.set(apiErrorMessage(err));
+        this.loading.set(false);
+      },
+    });
+  }
+
+  submit(): void {
+    this.success.set('');
+    this.submitError.set('');
+    if (this.form.invalid || this.sending()) {
+      this.form.markAllAsTouched();
+      return;
+    }
+    const { itemName, suggestedName, explanation } = this.form.getRawValue();
+    this.sending.set(true);
+    this.suggestionService
+      .create({
+        itemName: itemName.trim(),
+        suggestedName: suggestedName.trim(),
+        explanation: explanation.trim() || null,
+      })
+      .subscribe({
+        next: (created) => {
+          this.sending.set(false);
+          this.suggestions.update((list) => [created, ...list]);
+          this.success.set(
+            `Suggestion "${created.suggestedName}" sent. An administrator will review it.`,
+          );
+          this.form.reset();
+        },
+        error: (err) => {
+          this.sending.set(false);
+          this.submitError.set(apiErrorMessage(err));
+        },
+      });
+  }
+
+  statusLabel(status: CategorySuggestionStatus): string {
+    return this.statusLabels[status];
+  }
+}
