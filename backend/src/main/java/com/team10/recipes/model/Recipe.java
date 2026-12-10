@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import org.hibernate.annotations.Formula;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "recipes")
@@ -27,7 +29,8 @@ public class Recipe {
     @Column(nullable = false)
     private Short servings;
 
-    @Column(name = "total_time_minutes", nullable = false)
+    // maintained by the trg_recipe_total_time trigger (sum of step durations)
+    @Column(name = "total_time_minutes", nullable = false, insertable = false, updatable = false)
     private Integer totalTimeMinutes;
 
     @Column(columnDefinition = "text")
@@ -44,6 +47,10 @@ public class Recipe {
 
     @Formula("(SELECT p.url FROM photos p WHERE p.recipe_id = id AND p.is_main AND NOT p.is_removed LIMIT 1)")
     private String mainPhotoUrl;
+
+    @OneToMany(mappedBy = "recipe", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("position")
+    private List<RecipeIngredient> ingredients = new ArrayList<>();
 
     public Recipe() {
     }
@@ -63,7 +70,6 @@ public class Recipe {
     public void setServings(Short servings) { this.servings = servings; }
 
     public Integer getTotalTimeMinutes() { return totalTimeMinutes; }
-    public void setTotalTimeMinutes(Integer totalTimeMinutes) { this.totalTimeMinutes = totalTimeMinutes; }
 
     public String getStory() { return story; }
     public void setStory(String story) { this.story = story; }
@@ -76,4 +82,6 @@ public class Recipe {
     public Double getAverageRating() { return averageRating; }
 
     public String getMainPhotoUrl() { return mainPhotoUrl; }
+
+    public List<RecipeIngredient> getIngredients() { return ingredients; }
 }

@@ -1,6 +1,6 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../services/auth.service';
 import { Recipe } from '../../models/recipe';
 import { ReportDialog } from '../report-dialog/report-dialog';
@@ -13,6 +13,7 @@ import { ReportDialog } from '../report-dialog/report-dialog';
 })
 export class RecipeCard {
   private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
 
   readonly recipe = input.required<Recipe>();
 
@@ -23,6 +24,10 @@ export class RecipeCard {
     const user = this.auth.currentUser();
     return user !== null && user.role !== 'ADMIN' && user.username !== this.recipe().author;
   });
+
+  open(): void {
+    this.router.navigate(['/recipes', this.recipe().id]);
+  }
 
   onReported(): void {
     this.reporting.set(false);

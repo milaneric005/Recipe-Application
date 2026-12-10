@@ -1,9 +1,20 @@
 package com.team10.recipes.service;
 
 import com.team10.recipes.dto.PageResponse;
+import com.team10.recipes.dto.RecipeDetailsResponse;
+import com.team10.recipes.dto.RecipeRequest;
 import com.team10.recipes.dto.RecipeResponse;
+import com.team10.recipes.model.Ingredient;
 import com.team10.recipes.model.Recipe;
+import com.team10.recipes.model.RecipeIngredient;
+import com.team10.recipes.model.Unit;
+import com.team10.recipes.model.User;
+import com.team10.recipes.repository.DishTypeRepository;
+import com.team10.recipes.repository.IngredientRepository;
 import com.team10.recipes.repository.RecipeRepository;
+import com.team10.recipes.repository.UnitRepository;
+import com.team10.recipes.repository.UserRepository;
+import jakarta.persistence.EntityManager;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -23,9 +34,24 @@ public class RecipeService {
     private static final int MAX_PAGE_SIZE = 50;
 
     private final RecipeRepository repository;
+    private final UserRepository userRepository;
+    private final DishTypeRepository dishTypeRepository;
+    private final IngredientRepository ingredientRepository;
+    private final UnitRepository unitRepository;
+    private final EntityManager entityManager;
 
-    public RecipeService(RecipeRepository repository) {
+    public RecipeService(RecipeRepository repository,
+                         UserRepository userRepository,
+                         DishTypeRepository dishTypeRepository,
+                         IngredientRepository ingredientRepository,
+                         UnitRepository unitRepository,
+                         EntityManager entityManager) {
         this.repository = repository;
+        this.userRepository = userRepository;
+        this.dishTypeRepository = dishTypeRepository;
+        this.ingredientRepository = ingredientRepository;
+        this.unitRepository = unitRepository;
+        this.entityManager = entityManager;
     }
 
     @Transactional(readOnly = true)
@@ -84,10 +110,79 @@ public class RecipeService {
     }
 
     @Transactional(readOnly = true)
-    public RecipeResponse getById(Long id) {
+    public RecipeDetailsResponse getById(Long id) {
+        return RecipeDetailsResponse.from(findActive(id));
+    }
+
+    @Transactional
+    public RecipeDetailsResponse create(String username, RecipeRequest request) {
+        Recipe recipe = new Recipe();
+        recipe.setAuthor(findUser(username));
+        apply(recipe, request);
+        return saveAndReload(recipe);
+    }
+
+    @Transactional
+    public RecipeDetailsResponse update(String username, Long id, RecipeRequest request) {
+        Recipe recipe = findOwned(username, id);
+        apply(recipe, request);
+        return saveAndReload(recipe);
+    }
+
+    @Transactional
+    public void delete(String username, Long id) {
+        repository.delete(findOwned(username, id));
+    }
+
+    private void apply(Recipe recipe, RecipeRequest request) {
+        recipe.setTitle(request.title().trim());
+        recipe.setDishType(dishTypeRepository.findById(request.dishTypeId())
+                .orElseThrow(() -> badRequest("Dish type not found")));
+        recipe.setServings(request.servings().shortValue());
+        String story = request.story() == null ? "" : request.story().trim();
+        recipe.setStory(story.isEmpty() ? null : story);
+
+        recipe.getIngredients().clear();
+        short position = 0;
+        for (RecipeRequest.Line line : request.ingredients()) {
+            Ingredient ingredient = ingredientRepository.findById(line.ingredientId())
+                    .orElseThrow(() -> badRequest("Ingredient not found"));
+            if (line.quantity() != null && line.unitId() == null) {
+                throw badRequest("A unit is required when a quantity is given");
+            }
+            Unit unit = line.unitId() == null ? null : unitRepository.findById(line.unitId())
+                    .orElseThrow(() -> badRequest("Unit not found"));
+            recipe.getIngredients().add(new RecipeIngredient(recipe, ingredient, line.quantity(), unit, position++));
+        }
+    }
+
+    // refresh picks up DB-generated values (created_at, total time, rating, photo)
+    private RecipeDetailsResponse saveAndReload(Recipe recipe) {
+        Recipe saved = repository.saveAndFlush(recipe);
+        entityManager.refresh(saved);
+        return RecipeDetailsResponse.from(saved);
+    }
+
+    private Recipe findActive(Long id) {
         return repository.findById(id)
                 .filter(recipe -> !recipe.isRemoved())
-                .map(RecipeResponse::from)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Recipe not found"));
+    }
+
+    private Recipe findOwned(String username, Long id) {
+        Recipe recipe = findActive(id);
+        if (!recipe.getAuthor().getId().equals(findUser(username).getId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only the author can change this recipe");
+        }
+        return recipe;
+    }
+
+    private User findUser(String username) {
+        return userRepository.findByUsername(username)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found"));
+    }
+
+    private static ResponseStatusException badRequest(String message) {
+        return new ResponseStatusException(HttpStatus.BAD_REQUEST, message);
     }
 }

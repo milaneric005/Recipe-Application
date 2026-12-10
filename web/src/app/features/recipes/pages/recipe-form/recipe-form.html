@@ -1,0 +1,73 @@
+<section class="container">
+  <h1>{{ recipeId ? 'Edit recipe' : 'New recipe' }}</h1>
+
+  @if (loading()) {
+    <p class="muted">Loading...</p>
+  } @else {
+    <form class="card recipe-form" [formGroup]="form" (ngSubmit)="save()">
+      <label for="title">Title</label>
+      <input id="title" formControlName="title" maxlength="200" />
+
+      <div class="row">
+        <div class="field">
+          <label for="dishType">Dish type</label>
+          <select id="dishType" formControlName="dishTypeId">
+            <option [ngValue]="null" disabled>Choose a dish type</option>
+            @for (type of dishTypes(); track type.id) {
+              <option [ngValue]="type.id">{{ type.name }}</option>
+            }
+          </select>
+        </div>
+        <div class="field">
+          <label for="servings">Servings</label>
+          <input id="servings" type="number" min="1" max="100" formControlName="servings" />
+        </div>
+      </div>
+
+      <label for="story">Recipe story</label>
+      <textarea id="story" rows="4" formControlName="story"></textarea>
+
+      <h2>Ingredients</h2>
+      @if (ingredients().length === 0) {
+        <p class="muted">No ingredients are available yet. An administrator has to add them first.</p>
+      }
+      <div formArrayName="ingredients" class="lines">
+        @for (line of lines.controls; track line; let i = $index) {
+          <div class="line" [formGroupName]="i">
+            <select formControlName="ingredientId" [attr.aria-label]="'Ingredient ' + (i + 1)">
+              <option [ngValue]="null" disabled>Ingredient</option>
+              @for (ingredient of ingredients(); track ingredient.id) {
+                <option [ngValue]="ingredient.id">{{ ingredient.name }}</option>
+              }
+            </select>
+            <input
+              type="number"
+              min="0"
+              step="any"
+              placeholder="Qty (empty = to taste)"
+              formControlName="quantity"
+              [attr.aria-label]="'Quantity ' + (i + 1)"
+            />
+            <select formControlName="unitId" [attr.aria-label]="'Unit ' + (i + 1)">
+              <option [ngValue]="null">No unit</option>
+              @for (unit of units(); track unit.id) {
+                <option [ngValue]="unit.id">{{ unit.abbreviation }}</option>
+              }
+            </select>
+            <button type="button" class="remove" (click)="removeLine(i)" [attr.aria-label]="'Remove ingredient ' + (i + 1)">✕</button>
+          </div>
+        }
+      </div>
+      <button type="button" class="add" (click)="addLine()">+ Add ingredient</button>
+
+      @if (error()) {
+        <p class="error" role="alert">{{ error() }}</p>
+      }
+
+      <div class="actions">
+        <button type="submit" [disabled]="saving()">{{ saving() ? 'Saving...' : 'Save' }}</button>
+        <a class="cancel" [routerLink]="recipeId ? ['/recipes', recipeId] : ['/']">Cancel</a>
+      </div>
+    </form>
+  }
+</section>

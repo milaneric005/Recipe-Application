@@ -1,13 +1,16 @@
 package com.team10.recipes.controller;
 
 import com.team10.recipes.dto.PageResponse;
+import com.team10.recipes.dto.RecipeDetailsResponse;
+import com.team10.recipes.dto.RecipeRequest;
 import com.team10.recipes.dto.RecipeResponse;
+import com.team10.recipes.service.JwtService;
 import com.team10.recipes.service.RecipeService;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import io.jsonwebtoken.JwtException;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -16,9 +19,11 @@ import java.util.List;
 public class RecipeController {
 
     private final RecipeService service;
+    private final JwtService jwtService;
 
-    public RecipeController(RecipeService service) {
+    public RecipeController(RecipeService service, JwtService jwtService) {
         this.service = service;
+        this.jwtService = jwtService;
     }
 
     @GetMapping
@@ -46,7 +51,39 @@ public class RecipeController {
     }
 
     @GetMapping("/{id}")
-    public RecipeResponse getById(@PathVariable Long id) {
+    public RecipeDetailsResponse getById(@PathVariable Long id) {
         return service.getById(id);
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public RecipeDetailsResponse create(@RequestHeader(value = "Authorization", required = false) String authHeader,
+                                        @Valid @RequestBody RecipeRequest request) {
+        return service.create(currentUsername(authHeader), request);
+    }
+
+    @PutMapping("/{id}")
+    public RecipeDetailsResponse update(@RequestHeader(value = "Authorization", required = false) String authHeader,
+                                        @PathVariable Long id,
+                                        @Valid @RequestBody RecipeRequest request) {
+        return service.update(currentUsername(authHeader), id, request);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@RequestHeader(value = "Authorization", required = false) String authHeader,
+                       @PathVariable Long id) {
+        service.delete(currentUsername(authHeader), id);
+    }
+
+    private String currentUsername(String authHeader) {
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Missing token");
+        }
+        try {
+            return jwtService.extractUsername(authHeader.substring(7));
+        } catch (JwtException | IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid or expired token");
+        }
     }
 }
