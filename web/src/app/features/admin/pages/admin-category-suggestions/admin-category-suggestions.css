@@ -1,0 +1,187 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.filter-tag {
+  background: transparent;
+  padding: 4px 10px;
+}
+
+.filter-tag:hover,
+.filter-tag.active {
+  background: transparent;
+  color: var(--tomato);
+  border-color: var(--tomato);
+}
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.toolbar h2 {
+  margin: 0;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th {
+  text-align: left;
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 10px 8px;
+  border-bottom: 2px solid var(--ink);
+}
+
+td {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+tr.expanded td {
+  border-bottom: none;
+}
+
+.title {
+  font-weight: 500;
+}
+
+.explanation-cell {
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.actions-column {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.link-btn {
+  background: transparent;
+  padding: 4px 10px;
+}
+
+.link-btn:hover {
+  background: transparent;
+  color: var(--tomato);
+  border-color: var(--tomato);
+}
+
+.status {
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border: 1px solid currentColor;
+  white-space: nowrap;
+}
+
+.status-pending,
+.status-alternative {
+  color: var(--olive);
+}
+
+.status-accepted {
+  color: var(--tomato);
+}
+
+.status-rejected {
+  color: var(--muted);
+}
+
+.details-row td {
+  background: var(--paper);
+}
+
+.details {
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  gap: 6px 16px;
+  margin: 0;
+}
+
+.details dt {
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.details dd {
+  margin: 0;
+}
+
+.full-text {
+  white-space: pre-wrap;
+}
+
+.empty {
+  text-align: center;
+  color: var(--muted);
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.error {
+  color: var(--tomato);
+}
+
+p.error {
+  margin: 0 0 12px;
+}
+
+@media (max-width: 600px) {
+  table,
+  thead,
+  tbody,
+  tr,
+  td {
+    display: block;
+    width: 100%;
+  }
+
+  thead {
+    display: none;
+  }
+
+  tr {
+    border-bottom: 1px solid var(--line);
+    padding: 8px 0;
+  }
+
+  td {
+    border-bottom: none;
+    padding: 4px 0;
+  }
+
+  .explanation-cell {
+    max-width: none;
+    white-space: normal;
+  }
+
+  .actions-column {
+    text-align: left;
+    white-space: normal;
+  }
+
+  .details {
+    grid-template-columns: 1fr;
+  }
+}

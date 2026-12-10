@@ -1,0 +1,111 @@
+<section class="container">
+  <h1>Suggest a category</h1>
+
+  <div class="card form-card">
+    <p class="muted intro">
+      Missing an ingredient category? Tell us which item needs it and how the category should be
+      called.
+    </p>
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <label for="item-name">Item</label>
+      <input
+        id="item-name"
+        formControlName="itemName"
+        placeholder="e.g. Tempeh"
+        [attr.maxlength]="maxItem"
+      />
+      @if (form.controls.itemName.touched && form.controls.itemName.invalid) {
+        <small class="error">Item is required (max {{ maxItem }} characters).</small>
+      }
+
+      <label for="suggested-name">Suggested category</label>
+      <input
+        id="suggested-name"
+        formControlName="suggestedName"
+        placeholder="e.g. Fermented soy products"
+        [attr.maxlength]="maxName"
+      />
+      @if (form.controls.suggestedName.touched && form.controls.suggestedName.invalid) {
+        <small class="error">Category name is required (max {{ maxName }} characters).</small>
+      }
+
+      <label for="explanation">Explanation <span class="optional">(optional)</span></label>
+      <textarea
+        id="explanation"
+        rows="4"
+        formControlName="explanation"
+        placeholder="Why is this category needed?"
+        [attr.maxlength]="maxExplanation"
+      ></textarea>
+      <small class="counter"
+        >{{ form.controls.explanation.value.length }}/{{ maxExplanation }}</small
+      >
+
+      @if (submitError()) {
+        <p class="error" role="alert">{{ submitError() }}</p>
+      }
+      @if (success()) {
+        <p class="notice" role="status">{{ success() }}</p>
+      }
+
+      <div class="form-actions">
+        <button type="submit" [disabled]="sending()">
+          {{ sending() ? 'Sending...' : 'Send suggestion' }}
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <h2>My suggestions</h2>
+
+  @if (loading()) {
+    <p class="muted">Loading...</p>
+  } @else if (loadError()) {
+    <p class="error" role="alert">{{ loadError() }}</p>
+  } @else {
+    <div class="list">
+      @for (suggestion of suggestions(); track suggestion.id) {
+        <article class="card suggestion" [class.closed]="suggestion.status !== 'PENDING'">
+          <div class="top">
+            <div>
+              <span class="type">{{ suggestion.itemName }}</span>
+              <h3>{{ suggestion.suggestedName }}</h3>
+            </div>
+            <span class="status" [class]="'status-' + suggestion.status.toLowerCase()">
+              {{ statusLabel(suggestion.status) }}
+            </span>
+          </div>
+
+          @if (suggestion.explanation) {
+            <p class="explanation">{{ suggestion.explanation }}</p>
+          }
+
+          @if (suggestion.assignedCategoryName) {
+            <p class="assigned">
+              <strong>{{
+                suggestion.status === 'ACCEPTED' ? 'New category:' : 'Use category:'
+              }}</strong>
+              {{ suggestion.assignedCategoryName }}
+            </p>
+          }
+
+          @if (suggestion.adminNote) {
+            <p class="admin-note"><strong>Admin:</strong> {{ suggestion.adminNote }}</p>
+          }
+
+          <div class="bottom">
+            <span class="muted">
+              Sent {{ suggestion.createdAt | date: 'dd.MM.yyyy. HH:mm' }}
+              @if (suggestion.handledAt) {
+                · reviewed {{ suggestion.handledAt | date: 'dd.MM.yyyy.' }}
+              }
+            </span>
+          </div>
+        </article>
+      } @empty {
+        <p class="muted">You haven't suggested any categories yet.</p>
+      }
+    </div>
+  }
+</section>

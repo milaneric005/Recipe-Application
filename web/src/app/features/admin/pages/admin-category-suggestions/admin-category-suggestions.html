@@ -1,0 +1,115 @@
+<section class="container admin-category-suggestions">
+  <h1>Category suggestions</h1>
+
+  <div class="filters">
+    @for (f of filters; track f.key) {
+      <button
+        type="button"
+        class="tag filter-tag"
+        [class.active]="filter() === f.key"
+        (click)="selectFilter(f.key)"
+      >
+        {{ f.label }}
+      </button>
+    }
+  </div>
+
+  <div class="card">
+    <div class="toolbar">
+      <h2>{{ filter() === 'pending' ? 'Waiting for review' : 'Handled suggestions' }}</h2>
+      <span class="muted">{{ suggestions().length }} suggestions</span>
+    </div>
+
+    @if (loadError()) {
+      <p class="error" role="alert">{{ loadError() }}</p>
+    }
+
+    <table>
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Suggested category</th>
+          <th>Explanation</th>
+          <th>Author</th>
+          <th>{{ filter() === 'pending' ? 'Suggested' : 'Handled' }}</th>
+          <th>Status</th>
+          <th class="actions-column">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (suggestion of suggestions(); track suggestion.id) {
+          <tr [class.expanded]="expandedId() === suggestion.id">
+            <td>{{ suggestion.itemName }}</td>
+            <td class="title">{{ suggestion.suggestedName }}</td>
+            <td class="explanation-cell">{{ suggestion.explanation || '—' }}</td>
+            <td>{{ suggestion.author }}</td>
+            <td>
+              {{
+                (filter() === 'pending' ? suggestion.createdAt : suggestion.handledAt)
+                  | date: 'dd.MM.yyyy. HH:mm'
+              }}
+            </td>
+            <td>
+              <span [class]="'status status-' + suggestion.status.toLowerCase()">
+                {{ statusLabel(suggestion.status) }}
+              </span>
+            </td>
+            <td class="actions-column">
+              <button type="button" class="tag link-btn" (click)="toggleDetails(suggestion)">
+                {{ expandedId() === suggestion.id ? 'Hide' : 'Details' }}
+              </button>
+            </td>
+          </tr>
+          @if (expandedId() === suggestion.id) {
+            <tr class="details-row">
+              <td colspan="7">
+                <dl class="details">
+                  <dt>Item</dt>
+                  <dd>{{ suggestion.itemName }}</dd>
+                  <dt>Suggested category</dt>
+                  <dd>{{ suggestion.suggestedName }}</dd>
+                  <dt>Suggested by</dt>
+                  <dd>
+                    {{ suggestion.author }},
+                    {{ suggestion.createdAt | date: 'dd.MM.yyyy. HH:mm' }}
+                  </dd>
+                  <dt>Explanation</dt>
+                  <dd class="full-text">{{ suggestion.explanation || '—' }}</dd>
+                  <dt>Status</dt>
+                  <dd>{{ statusLabel(suggestion.status) }}</dd>
+                  @if (suggestion.assignedCategoryName) {
+                    <dt>Assigned category</dt>
+                    <dd>{{ suggestion.assignedCategoryName }}</dd>
+                  }
+                  @if (suggestion.handledBy) {
+                    <dt>Handled by</dt>
+                    <dd>
+                      {{ suggestion.handledBy }},
+                      {{ suggestion.handledAt | date: 'dd.MM.yyyy. HH:mm' }}
+                    </dd>
+                  }
+                  @if (suggestion.adminNote) {
+                    <dt>Admin note</dt>
+                    <dd class="full-text">{{ suggestion.adminNote }}</dd>
+                  }
+                </dl>
+              </td>
+            </tr>
+          }
+        } @empty {
+          <tr>
+            <td class="empty" colspan="7">
+              {{
+                loading()
+                  ? 'Loading...'
+                  : filter() === 'pending'
+                    ? 'No suggestions waiting.'
+                    : 'No handled suggestions yet.'
+              }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

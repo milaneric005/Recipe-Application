@@ -6,10 +6,12 @@
       <a [routerLink]="['/profile', user.username]" routerLinkActive="active">Profile</a>
       @if (user.role !== 'ADMIN') {
         <a routerLink="/my-reports" routerLinkActive="active">My reports</a>
+        <a routerLink="/category-suggestions" routerLinkActive="active">Suggest category</a>
       }
       @if (user.role === 'ADMIN') {
         <a routerLink="/admin/types" routerLinkActive="active">Admin</a>
         <a routerLink="/admin/reports" routerLinkActive="active">Reports</a>
+        <a routerLink="/admin/category-suggestions" routerLinkActive="active">Suggestions</a>
       }
       <a href="#" (click)="logout(); $event.preventDefault()">Logout</a>
     } @else {
