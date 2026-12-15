@@ -185,3 +185,70 @@ p.error {
     grid-template-columns: 1fr;
   }
 }
+
+.decisions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.secondary {
+  background: var(--ink);
+}
+
+.secondary:hover {
+  background: var(--muted);
+}
+
+.notice {
+  color: var(--olive);
+  margin: 0 0 12px;
+}
+
+.decision-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.decision-form label {
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.decision-form label:not(:first-child) {
+  margin-top: 10px;
+}
+
+.decision-form textarea {
+  resize: vertical;
+  border: 1px solid var(--line);
+  border-bottom: 2px solid var(--ink);
+}
+
+.counter {
+  align-self: flex-end;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+  background-color: var(--tomato);
+}
+
+@media (max-width: 600px) {
+  .decisions {
+    justify-content: flex-start;
+  }
+}
+
+tr.focused {
+  outline: 2px solid var(--tomato);
+  outline-offset: -2px;
+}

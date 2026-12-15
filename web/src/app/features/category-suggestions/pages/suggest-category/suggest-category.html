@@ -66,7 +66,12 @@
   } @else {
     <div class="list">
       @for (suggestion of suggestions(); track suggestion.id) {
-        <article class="card suggestion" [class.closed]="suggestion.status !== 'PENDING'">
+        <article
+          class="card suggestion"
+          [attr.id]="'suggestion-' + suggestion.id"
+          [class.closed]="suggestion.status !== 'PENDING'"
+          [class.focused]="focusedId() === suggestion.id"
+        >
           <div class="top">
             <div>
               <span class="type">{{ suggestion.itemName }}</span>

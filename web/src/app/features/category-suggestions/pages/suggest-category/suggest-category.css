@@ -147,3 +147,8 @@ p.error {
     width: 100%;
   }
 }
+
+.suggestion.focused {
+  outline: 2px solid var(--tomato);
+  outline-offset: 2px;
+}

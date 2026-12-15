@@ -20,6 +20,12 @@
       <span class="muted">{{ suggestions().length }} suggestions</span>
     </div>
 
+    @if (notice()) {
+      <p class="notice" role="status">{{ notice() }}</p>
+    }
+    @if (actionError()) {
+      <p class="error" role="alert">{{ actionError() }}</p>
+    }
     @if (loadError()) {
       <p class="error" role="alert">{{ loadError() }}</p>
     }
@@ -38,7 +44,11 @@
       </thead>
       <tbody>
         @for (suggestion of suggestions(); track suggestion.id) {
-          <tr [class.expanded]="expandedId() === suggestion.id">
+          <tr
+            [attr.id]="'suggestion-' + suggestion.id"
+            [class.expanded]="expandedId() === suggestion.id"
+            [class.focused]="focusedId() === suggestion.id"
+          >
             <td>{{ suggestion.itemName }}</td>
             <td class="title">{{ suggestion.suggestedName }}</td>
             <td class="explanation-cell">{{ suggestion.explanation || '—' }}</td>
@@ -58,6 +68,29 @@
               <button type="button" class="tag link-btn" (click)="toggleDetails(suggestion)">
                 {{ expandedId() === suggestion.id ? 'Hide' : 'Details' }}
               </button>
+              @if (suggestion.status === 'PENDING') {
+                <div class="decisions">
+                  <button type="button" [disabled]="busy()" (click)="askAccept(suggestion)">
+                    Accept
+                  </button>
+                  <button
+                    type="button"
+                    class="secondary"
+                    [disabled]="busy()"
+                    (click)="askReject(suggestion)"
+                  >
+                    Reject
+                  </button>
+                  <button
+                    type="button"
+                    class="secondary"
+                    [disabled]="busy()"
+                    (click)="askAlternative(suggestion)"
+                  >
+                    Suggest alternative
+                  </button>
+                </div>
+              }
             </td>
           </tr>
           @if (expandedId() === suggestion.id) {
@@ -112,4 +145,79 @@
       </tbody>
     </table>
   </div>
+
+  @if (accepting(); as suggestion) {
+    <app-confirm-dialog
+      title="Accept suggestion"
+      [message]="`Create category &quot;${suggestion.suggestedName}&quot; for &quot;${suggestion.itemName}&quot;? ${suggestion.author} will be notified.`"
+      [confirmLabel]="busy() ? 'Accepting...' : 'Accept'"
+      [confirmDisabled]="busy()"
+      (confirmed)="confirmAccept()"
+      (cancelled)="closeDialogs()"
+    />
+  }
+
+  @if (rejecting(); as suggestion) {
+    <app-confirm-dialog
+      title="Reject suggestion"
+      [message]="`Tell ${suggestion.author} why &quot;${suggestion.suggestedName}&quot; is rejected.`"
+      [confirmLabel]="busy() ? 'Rejecting...' : 'Reject'"
+      [confirmDisabled]="noteControl.invalid || busy()"
+      (confirmed)="confirmReject()"
+      (cancelled)="closeDialogs()"
+    >
+      <form class="decision-form" (submit)="$event.preventDefault(); confirmReject()">
+        <label for="reject-note">Reason</label>
+        <textarea
+          id="reject-note"
+          rows="4"
+          [attr.maxlength]="maxNote"
+          [formControl]="noteControl"
+        ></textarea>
+        <small class="counter">{{ noteControl.value.length }}/{{ maxNote }}</small>
+        @if (noteControl.touched && noteControl.invalid) {
+          <small class="error">Reason is required.</small>
+        }
+      </form>
+    </app-confirm-dialog>
+  }
+
+  @if (alternating(); as suggestion) {
+    <app-confirm-dialog
+      title="Suggest alternative"
+      [message]="`Choose an existing category for &quot;${suggestion.itemName}&quot; instead of &quot;${suggestion.suggestedName}&quot;.`"
+      [confirmLabel]="busy() ? 'Saving...' : 'Suggest'"
+      [confirmDisabled]="alternativeInvalid() || busy()"
+      (confirmed)="confirmAlternative()"
+      (cancelled)="closeDialogs()"
+    >
+      <form class="decision-form" (submit)="$event.preventDefault(); confirmAlternative()">
+        <label for="alternative-category">Category</label>
+        <select id="alternative-category" [formControl]="categoryControl">
+          <option [ngValue]="null" disabled>
+            {{ categoriesLoading() ? 'Loading...' : 'Select a category' }}
+          </option>
+          @for (category of categories(); track category.id) {
+            <option [ngValue]="category.id">{{ category.name }}</option>
+          }
+        </select>
+        @if (categoriesError()) {
+          <small class="error">{{ categoriesError() }}</small>
+        } @else if (categoryControl.touched && categoryControl.invalid) {
+          <small class="error">Category is required.</small>
+        }
+        <label for="alternative-note">Note</label>
+        <textarea
+          id="alternative-note"
+          rows="4"
+          [attr.maxlength]="maxNote"
+          [formControl]="noteControl"
+        ></textarea>
+        <small class="counter">{{ noteControl.value.length }}/{{ maxNote }}</small>
+        @if (noteControl.touched && noteControl.invalid) {
+          <small class="error">Note is required.</small>
+        }
+      </form>
+    </app-confirm-dialog>
+  }
 </section>

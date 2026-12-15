@@ -1,6 +1,7 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, Injector, afterNextRender, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { apiErrorMessage } from '../../../../shared/api-error';
 import {
   CategorySuggestion,
@@ -17,6 +18,8 @@ import { CategorySuggestionService } from '../../services/category-suggestion.se
 export class SuggestCategory {
   private readonly fb = inject(FormBuilder);
   private readonly suggestionService = inject(CategorySuggestionService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly injector = inject(Injector);
 
   readonly maxItem = 150;
   readonly maxName = 100;
@@ -41,6 +44,7 @@ export class SuggestCategory {
   readonly suggestions = signal<CategorySuggestion[]>([]);
   readonly loading = signal(true);
   readonly loadError = signal('');
+  readonly focusedId = signal<number | null>(null);
 
   private readonly statusLabels: Record<CategorySuggestionStatus, string> = {
     PENDING: 'Pending',
@@ -60,6 +64,7 @@ export class SuggestCategory {
       next: (suggestions) => {
         this.suggestions.set(suggestions);
         this.loading.set(false);
+        this.focusTarget();
       },
       error: (err) => {
         this.loadError.set(apiErrorMessage(err));
@@ -101,5 +106,17 @@ export class SuggestCategory {
 
   statusLabel(status: CategorySuggestionStatus): string {
     return this.statusLabels[status];
+  }
+
+  private focusTarget(): void {
+    const id = Number(this.route.snapshot.queryParamMap.get('id'));
+    if (!this.suggestions().some((s) => s.id === id)) {
+      return;
+    }
+    this.focusedId.set(id);
+    afterNextRender(
+      () => document.getElementById(`suggestion-${id}`)?.scrollIntoView({ block: 'center' }),
+      { injector: this.injector },
+    );
   }
 }
