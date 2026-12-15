@@ -146,18 +146,19 @@ public class CategorySuggestionService {
         if (request == null || request.categoryId() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Category is required");
         }
+        String note = noteOf(request);
+        if (note == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Admin note is required when suggesting an alternative category");
+        }
         IngredientCategory category = categoryService.getById(request.categoryId());
 
-        String note = noteOf(request);
         suggestion.setAssignedCategory(category);
         handle(suggestion, admin, CategorySuggestionStatus.ALTERNATIVE, note);
 
         String message = "Your category suggestion \"" + suggestion.getSuggestedName() + "\" was not accepted. For \""
                 + suggestion.getItemName() + "\" the administrator suggests the existing category \""
-                + category.getName() + "\".";
-        if (note != null) {
-            message += " Note: " + note;
-        }
+                + category.getName() + "\". Note: " + note;
         notifyAuthor(suggestion, message);
         return CategorySuggestionResponse.from(suggestion);
     }
