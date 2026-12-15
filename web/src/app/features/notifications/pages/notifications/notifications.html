@@ -1,0 +1,68 @@
+<section class="container notifications">
+  <h1>Notifications</h1>
+
+  <div class="filters">
+    @for (f of filters; track f.key) {
+      <button
+        type="button"
+        class="tag filter-tag"
+        [class.active]="filter() === f.key"
+        (click)="filter.set(f.key)"
+      >
+        {{ f.label }}{{ f.key === 'UNREAD' ? ' (' + unreadCount() + ')' : '' }}
+      </button>
+    }
+  </div>
+
+  <div class="toolbar">
+    <span class="muted">{{ unreadCount() }} unread</span>
+    <button type="button" [disabled]="busy() || unreadCount() === 0" (click)="markAllRead()">
+      Mark all as read
+    </button>
+  </div>
+
+  @if (actionError()) {
+    <p class="error" role="alert">{{ actionError() }}</p>
+  }
+
+  @if (loading()) {
+    <p class="muted">Loading...</p>
+  } @else if (loadError()) {
+    <p class="error" role="alert">{{ loadError() }}</p>
+  } @else {
+    <ul class="list">
+      @for (notification of visibleNotifications(); track notification.id) {
+        <li class="card notification" [class.read]="notification.read">
+          <div class="top">
+            <span class="tag">{{ typeLabel(notification) }}</span>
+            <span class="date">{{ notification.createdAt | date: 'dd.MM.yyyy. HH:mm' }}</span>
+          </div>
+          <p class="message">{{ notification.message }}</p>
+          <div class="actions">
+            @if (link(notification); as url) {
+              <a
+                class="tag link-btn"
+                [routerLink]="url"
+                [queryParams]="linkParams(notification)"
+                (click)="open(notification)"
+                >Open</a
+              >
+            }
+            <button
+              type="button"
+              class="tag link-btn"
+              [disabled]="busy()"
+              (click)="toggleRead(notification)"
+            >
+              {{ notification.read ? 'Mark as unread' : 'Mark as read' }}
+            </button>
+          </div>
+        </li>
+      } @empty {
+        <li class="empty">
+          {{ filter() === 'UNREAD' ? 'No unread notifications.' : 'No notifications yet.' }}
+        </li>
+      }
+    </ul>
+  }
+</section>

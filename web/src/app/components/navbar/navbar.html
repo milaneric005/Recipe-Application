@@ -14,6 +14,14 @@
         <a routerLink="/admin/reports" routerLinkActive="active">Reports</a>
         <a routerLink="/admin/category-suggestions" routerLinkActive="active">Suggestions</a>
       }
+      <a routerLink="/notifications" routerLinkActive="active">
+        Notifications
+        @if (notifications.unreadCount() > 0) {
+          <span class="badge" [attr.aria-label]="notifications.unreadCount() + ' unread'">{{
+            notifications.unreadCount()
+          }}</span>
+        }
+      </a>
       <a href="#" (click)="logout(); $event.preventDefault()">Logout</a>
     } @else {
       <a routerLink="/login" routerLinkActive="active">Login</a>

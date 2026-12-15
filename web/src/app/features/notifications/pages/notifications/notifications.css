@@ -1,0 +1,115 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.filter-tag {
+  background: transparent;
+  padding: 4px 10px;
+}
+
+.filter-tag:hover,
+.filter-tag.active {
+  background: transparent;
+  color: var(--tomato);
+  border-color: var(--tomato);
+}
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notification .message {
+  font-weight: 600;
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+
+.notification.read {
+  border-left-color: var(--line);
+}
+
+.notification.read .message {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.date {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.link-btn {
+  background: transparent;
+  padding: 4px 10px;
+  text-decoration: none;
+}
+
+.link-btn:hover {
+  background: transparent;
+  color: var(--tomato);
+  border-color: var(--tomato);
+}
+
+.link-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.toolbar button:disabled {
+  background-color: var(--tomato);
+}
+
+.empty {
+  text-align: center;
+  color: var(--muted);
+  padding: 16px 0;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.error {
+  color: var(--tomato);
+}
+
+p.error {
+  margin: 0 0 12px;
+}
