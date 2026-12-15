@@ -33,6 +33,18 @@
   padding-bottom: 2px;
 }
 
+.badge {
+  display: inline-block;
+  min-width: 18px;
+  margin-left: 4px;
+  padding: 1px 5px;
+  background: var(--tomato);
+  color: var(--card);
+  font-size: 11px;
+  letter-spacing: 0;
+  text-align: center;
+}
+
 @media (max-width: 600px) {
   .navbar {
     flex-direction: column;

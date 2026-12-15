@@ -16,4 +16,23 @@ export class AdminCategorySuggestionService {
       params: new HttpParams().set('status', status),
     });
   }
+
+  accept(id: number): Observable<CategorySuggestion> {
+    return this.http.put<CategorySuggestion>(`${this.url}/${id}/accept`, {});
+  }
+
+  reject(id: number, adminNote: string): Observable<CategorySuggestion> {
+    return this.http.put<CategorySuggestion>(`${this.url}/${id}/reject`, { adminNote });
+  }
+
+  suggestAlternative(
+    id: number,
+    categoryId: number,
+    adminNote: string,
+  ): Observable<CategorySuggestion> {
+    return this.http.put<CategorySuggestion>(`${this.url}/${id}/alternative`, {
+      categoryId,
+      adminNote,
+    });
+  }
 }

@@ -1,7 +1,10 @@
-import { Component, inject, signal } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { Component, effect, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { filter } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
 import { ConfirmDialog } from '../../shared/components/confirm-dialog/confirm-dialog';
+import { NotificationService } from '../../features/notifications/services/notification.service';
 
 @Component({
   selector: 'app-navbar',
@@ -13,7 +16,29 @@ export class Navbar {
   readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
+  readonly notifications = inject(NotificationService);
+
   readonly confirmingLogout = signal(false);
+
+  constructor() {
+    effect(() => {
+      if (this.auth.currentUser()) {
+        this.notifications.refreshUnreadCount();
+      } else {
+        this.notifications.clearUnreadCount();
+      }
+    });
+    this.router.events
+      .pipe(
+        filter((event) => event instanceof NavigationEnd),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => {
+        if (this.auth.isLoggedIn()) {
+          this.notifications.refreshUnreadCount();
+        }
+      });
+  }
 
   logout(): void {
     this.confirmingLogout.set(true);
