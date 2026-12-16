@@ -4,6 +4,7 @@ import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { Profile, UserService } from '../../services/user.service';
+import { FavoriteService } from '../../features/recipes/services/favorite.service';
 import { RecipeService } from '../../features/recipes/services/recipe.service';
 import { RecipeCard } from '../../shared/components/recipe-card/recipe-card';
 import { Recipe } from '../../shared/models/recipe';
@@ -81,6 +82,25 @@ import { Recipe } from '../../shared/models/recipe';
           }
         </div>
       </section>
+
+      @if (isOwnProfile()) {
+        <section class="recipes">
+          <div class="recipes-header">
+            <h2>Favorite recipes</h2>
+          </div>
+          @if (favoritesError()) {
+            <p class="error" role="alert">{{ favoritesError() }}</p>
+          } @else {
+            <div class="recipe-list">
+              @for (recipe of favorites(); track recipe.id) {
+                <app-recipe-card [recipe]="recipe" />
+              } @empty {
+                <p class="meta">No favorite recipes yet.</p>
+              }
+            </div>
+          }
+        </section>
+      }
     }
   `,
   styles: [`
@@ -113,10 +133,13 @@ export class ProfileComponent {
   private fb = inject(FormBuilder);
   private userService = inject(UserService);
   private recipeService = inject(RecipeService);
+  private favoriteService = inject(FavoriteService);
   auth = inject(AuthService);
 
   profile = signal<Profile | null>(null);
   recipes = signal<Recipe[]>([]);
+  favorites = signal<Recipe[]>([]);
+  favoritesError = signal('');
   error = signal('');
   message = signal('');
   editing = signal(false);
@@ -145,6 +168,7 @@ export class ProfileComponent {
         next: (recipes) => this.recipes.set(recipes),
         error: () => this.recipes.set([]),
       });
+      this.loadFavorites();
     });
   }
 
@@ -165,6 +189,19 @@ export class ProfileComponent {
       this.setProfile(p);
     }
     this.editing.set(false);
+  }
+
+  // favorites are private, so they are loaded only on the user's own profile
+  private loadFavorites(): void {
+    this.favorites.set([]);
+    this.favoritesError.set('');
+    if (!this.isOwnProfile()) {
+      return;
+    }
+    this.favoriteService.getMine().subscribe({
+      next: (recipes) => this.favorites.set(recipes),
+      error: () => this.favoritesError.set('Favorite recipes could not be loaded.'),
+    });
   }
 
   private loadProfile(username: string): void {

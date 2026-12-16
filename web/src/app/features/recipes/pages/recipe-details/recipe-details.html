@@ -67,6 +67,17 @@
       }
 
       <div class="actions">
+        @if (favorite() !== null) {
+          <button
+            type="button"
+            class="favorite-btn"
+            [class.active]="favorite()"
+            [disabled]="favoriteBusy()"
+            (click)="toggleFavorite()"
+          >
+            {{ favorite() ? '♥ Remove from favorites' : '♡ Add to favorites' }}
+          </button>
+        }
         @if (isAuthor()) {
           <a class="btn" [routerLink]="['/recipes', r.id, 'edit']">Edit</a>
           <button type="button" class="secondary" (click)="deleting.set(true)">Delete</button>
