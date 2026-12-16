@@ -17,27 +17,27 @@ import { StepGroup, createStepGroup } from '../../forms/step-form';
           <button type="button" class="ghost danger" (click)="remove(i)">Delete</button>
         </div>
 
-        <label>Title</label>
-        <input formControlName="title" />
+        <label [for]="'step-title-' + i">Title</label>
+        <input [id]="'step-title-' + i" formControlName="title" />
         @if (group.controls.title.touched && group.controls.title.hasError('required')) {
           <p class="err">Title is required.</p>
         }
 
-        <label>Instructions</label>
-        <textarea rows="3" formControlName="description"></textarea>
+        <label [for]="'step-description-' + i">Instructions</label>
+        <textarea [id]="'step-description-' + i" rows="3" formControlName="description"></textarea>
 
         <div class="row">
           <div>
-            <label>Preparation type</label>
-            <select formControlName="preparationType">
+            <label [for]="'step-type-' + i">Preparation type</label>
+            <select [id]="'step-type-' + i" formControlName="preparationType">
               @for (t of types; track t.value) {
                 <option [value]="t.value">{{ t.label }}</option>
               }
             </select>
           </div>
           <div>
-            <label>Duration (min){{ needsDuration(group) ? ' *' : '' }}</label>
-            <input type="number" min="1" formControlName="durationMinutes" />
+            <label [for]="'step-duration-' + i">Duration (min){{ needsDuration(group) ? ' *' : '' }}</label>
+            <input [id]="'step-duration-' + i" type="number" min="1" formControlName="durationMinutes" />
           </div>
         </div>
         @if (

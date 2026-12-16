@@ -29,6 +29,13 @@ export class RecipeCard {
     this.router.navigate(['/recipes', this.recipe().id]);
   }
 
+  // Enter on the card itself opens the recipe (Enter on the links or the Report button keeps its own action)
+  onKeydown(event: Event): void {
+    if (event.target === event.currentTarget) {
+      this.open();
+    }
+  }
+
   onReported(): void {
     this.reporting.set(false);
     this.reported.set(true);
