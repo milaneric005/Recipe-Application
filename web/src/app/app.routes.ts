@@ -13,5 +13,22 @@ export const routes: Routes = [
   { path: 'register', component: RegisterComponent },
   { path: 'profile/:username', component: ProfileComponent, canActivate: [authGuard] },
   { path: 'admin', loadChildren: () => import('./features/admin/admin.routes').then((m) => m.adminRoutes) },
+  {
+    path: 'recipes/new',
+    loadComponent: () =>
+      import('./features/recipes/pages/recipe-form/recipe-form').then((m) => m.RecipeForm),
+    canActivate: [authGuard],
+  },
+  {
+    path: 'recipes/:id/edit',
+    loadComponent: () =>
+      import('./features/recipes/pages/recipe-form/recipe-form').then((m) => m.RecipeForm),
+    canActivate: [authGuard],
+  },
+  {
+    path: 'recipes/:id',
+    loadComponent: () =>
+      import('./features/recipes/pages/recipe-detail/recipe-detail').then((m) => m.RecipeDetailPage),
+  },
   { path: '**', redirectTo: '' },
 ];

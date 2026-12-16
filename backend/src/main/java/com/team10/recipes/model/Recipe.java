@@ -2,6 +2,8 @@ package com.team10.recipes.model;
 
 import jakarta.persistence.*;
 import org.hibernate.annotations.Formula;
+import java.util.ArrayList;
+import java.util.List;
 
 import java.time.LocalDateTime;
 
@@ -44,6 +46,10 @@ public class Recipe {
 
     @Formula("(SELECT p.url FROM photos p WHERE p.recipe_id = id AND p.is_main AND NOT p.is_removed LIMIT 1)")
     private String mainPhotoUrl;
+    
+    @OneToMany(mappedBy = "recipe", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("stepOrder ASC")
+    private List<Step> steps = new ArrayList<>();
 
     public Recipe() {
     }
@@ -76,4 +82,14 @@ public class Recipe {
     public Double getAverageRating() { return averageRating; }
 
     public String getMainPhotoUrl() { return mainPhotoUrl; }
+    
+    public List<Step> getSteps() { return steps; }
+
+    public void replaceSteps(List<Step> newSteps) {
+        steps.clear();
+        for (Step step : newSteps) {
+            step.setRecipe(this);
+            steps.add(step);
+        }
+    }
 }
