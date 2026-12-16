@@ -1,0 +1,92 @@
+.discussion {
+  max-width: 760px;
+  margin: 24px auto 0;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.toolbar h2 {
+  margin: 0;
+}
+
+.count {
+  color: var(--muted);
+  font-size: 0.7em;
+}
+
+.sort {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.new-comment {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.new-comment textarea {
+  resize: vertical;
+  border: 1px solid var(--line);
+  border-bottom: 2px solid var(--ink);
+}
+
+.form-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.counter {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.list > app-comment-item {
+  display: block;
+  border-bottom: 1px dashed var(--line);
+  padding-bottom: 10px;
+}
+
+.list > app-comment-item:last-child {
+  border-bottom: none;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.error {
+  color: var(--tomato);
+  margin: 0;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+@media (max-width: 600px) {
+  .toolbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .form-row button {
+    flex: 1;
+  }
+}

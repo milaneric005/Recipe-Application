@@ -1,0 +1,49 @@
+<section class="card discussion" aria-label="Discussion">
+  <div class="toolbar">
+    <h2>Discussion <span class="count">({{ count() }})</span></h2>
+    <label class="sort">
+      Sort
+      <select [value]="sort()" (change)="changeSort($any($event.target).value)">
+        <option value="newest">Newest first</option>
+        <option value="oldest">Oldest first</option>
+      </select>
+    </label>
+  </div>
+
+  @if (loggedIn()) {
+    <form class="new-comment" (ngSubmit)="post()">
+      <textarea
+        rows="3"
+        [attr.maxlength]="maxLength"
+        placeholder="Share your experience with this recipe..."
+        aria-label="New comment"
+        [formControl]="newComment"
+      ></textarea>
+      <div class="form-row">
+        <small class="counter">{{ newComment.value.length }}/{{ maxLength }}</small>
+        <button type="submit" [disabled]="newComment.invalid || posting()">
+          {{ posting() ? 'Posting...' : 'Post comment' }}
+        </button>
+      </div>
+      @if (postError()) {
+        <p class="error" role="alert">{{ postError() }}</p>
+      }
+    </form>
+  } @else {
+    <p class="muted"><a routerLink="/login">Log in</a> to join the discussion.</p>
+  }
+
+  @if (loading()) {
+    <p class="muted">Loading comments...</p>
+  } @else if (loadError()) {
+    <p class="error" role="alert">{{ loadError() }}</p>
+  } @else {
+    <div class="list">
+      @for (comment of comments(); track comment.id) {
+        <app-comment-item [comment]="comment" [recipeId]="recipeId()" (changed)="load()" />
+      } @empty {
+        <p class="muted">No comments yet. Be the first to comment.</p>
+      }
+    </div>
+  }
+</section>

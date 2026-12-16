@@ -17,6 +17,8 @@
         · @if (r.averageRating !== null) { ★ {{ r.averageRating | number: '1.1-1' }} } @else { No ratings }
       </p>
 
+      <app-recipe-rating [recipeId]="r.id" [isAuthor]="isAuthor()" (changed)="onRated($event)" />
+
       @if (r.story) {
         <p class="story">{{ r.story }}</p>
       }
@@ -91,6 +93,8 @@
         }
       </div>
     </article>
+
+    <app-recipe-comments [recipeId]="r.id" />
 
     @if (reporting()) {
       <app-report-dialog

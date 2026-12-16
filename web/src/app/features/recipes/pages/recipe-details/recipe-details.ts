@@ -7,12 +7,15 @@ import { apiErrorMessage } from '../../../../shared/api-error';
 import { PREPARATION_TYPES, PreparationType, RecipeDetails as Details } from '../../../../shared/models/recipe';
 import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { ReportDialog } from '../../../../shared/components/report-dialog/report-dialog';
+import { RatingSummary } from '../../../../shared/models/rating';
 import { FavoriteService } from '../../services/favorite.service';
 import { RecipeService } from '../../services/recipe.service';
+import { RecipeComments } from '../../components/recipe-comments/recipe-comments';
+import { RecipeRating } from '../../components/recipe-rating/recipe-rating';
 
 @Component({
   selector: 'app-recipe-details',
-  imports: [DatePipe, DecimalPipe, RouterLink, ConfirmDialog, ReportDialog],
+  imports: [DatePipe, DecimalPipe, RouterLink, ConfirmDialog, ReportDialog, RecipeRating, RecipeComments],
   templateUrl: './recipe-details.html',
   styleUrl: './recipe-details.css',
 })
@@ -59,6 +62,11 @@ export class RecipeDetails {
             : apiErrorMessage(err),
         ),
     });
+  }
+
+  // keep the average in the header in sync after the user rates
+  onRated(summary: RatingSummary): void {
+    this.recipe.update((r) => (r ? { ...r, averageRating: summary.averageRating } : r));
   }
 
   preparationLabel(type: PreparationType): string {
