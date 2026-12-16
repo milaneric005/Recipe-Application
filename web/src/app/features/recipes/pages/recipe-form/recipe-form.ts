@@ -4,6 +4,7 @@ import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } fr
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { RecipeDetails, RecipeRequest } from '../../../../shared/models/recipe';
 import { StepEditor } from '../../components/step-editor/step-editor';
+import { IngredientGroup, createIngredientGroup } from '../../forms/ingredient-form';
 import { StepGroup, createStepGroup } from '../../forms/step-form';
 import { RecipeService } from '../../services/recipe.service';
 
@@ -18,16 +19,16 @@ import { RecipeService } from '../../services/recipe.service';
     }
 
     <form [formGroup]="form" (ngSubmit)="save()" class="form">
-      <label>Title</label>
-      <input formControlName="title" />
+      <label for="recipe-title">Title</label>
+      <input id="recipe-title" formControlName="title" />
       @if (form.controls.title.touched && form.controls.title.invalid) {
         <p class="err">Title is required (max 200 characters).</p>
       }
 
       <div class="row">
         <div>
-          <label>Dish type</label>
-          <select formControlName="dishTypeId">
+          <label for="recipe-dish-type">Dish type</label>
+          <select id="recipe-dish-type" formControlName="dishTypeId">
             <option [ngValue]="null" disabled>Choose…</option>
             @for (d of dishTypes(); track d.id) {
               <option [ngValue]="d.id">{{ d.name }}</option>
@@ -38,13 +39,60 @@ import { RecipeService } from '../../services/recipe.service';
           }
         </div>
         <div>
-          <label>Servings</label>
-          <input type="number" min="1" max="100" formControlName="servings" />
+          <label for="recipe-servings">Servings</label>
+          <input id="recipe-servings" type="number" min="1" max="100" formControlName="servings" />
         </div>
       </div>
 
-      <label>Recipe story (optional)</label>
-      <textarea rows="3" formControlName="story"></textarea>
+      <label for="recipe-story">Recipe story (optional)</label>
+      <textarea id="recipe-story" rows="3" formControlName="story"></textarea>
+
+      <h2>Ingredients</h2>
+      @if (ingredients().length === 0) {
+        <p class="muted">No ingredients are available yet. Run the test data script or ask an administrator.</p>
+      }
+      <div class="lines">
+        @for (line of form.controls.ingredients.controls; track line; let i = $index) {
+          <div class="line" [formGroup]="line">
+            <select formControlName="ingredientId" [attr.aria-label]="'Ingredient ' + (i + 1)">
+              <option [ngValue]="null" disabled>Ingredient…</option>
+              @for (ingredient of ingredients(); track ingredient.id) {
+                <option [ngValue]="ingredient.id">{{ ingredient.name }}</option>
+              }
+            </select>
+            <input
+              type="number"
+              min="0"
+              step="any"
+              placeholder="Qty (empty = to taste)"
+              formControlName="quantity"
+              [attr.aria-label]="'Quantity ' + (i + 1)"
+            />
+            <select formControlName="unitId" [attr.aria-label]="'Unit ' + (i + 1)">
+              <option [ngValue]="null">No unit</option>
+              @for (unit of units(); track unit.id) {
+                <option [ngValue]="unit.id">{{ unit.abbreviation }}</option>
+              }
+            </select>
+            <button
+              type="button"
+              class="ghost danger"
+              [disabled]="form.controls.ingredients.length === 1"
+              (click)="removeIngredient(i)"
+              [attr.aria-label]="'Remove ingredient ' + (i + 1)"
+            >
+              ✕
+            </button>
+          </div>
+          @if (line.touched && line.controls.ingredientId.invalid) {
+            <p class="err">Choose an ingredient.</p>
+          }
+          @if (line.hasError('unitRequired')) {
+            <p class="err">Choose a unit for this quantity (or leave the quantity empty for "to taste").</p>
+          }
+        }
+      </div>
+      <button type="button" class="add" (click)="addIngredient()">+ Add ingredient</button>
 
       <h2>Preparation steps</h2>
       <app-step-editor [steps]="form.controls.steps" />
@@ -65,6 +113,18 @@ import { RecipeService } from '../../services/recipe.service';
     .secondary { background: var(--line); color: var(--ink); text-decoration: none; }
     .err { color: var(--tomato); margin: 0; font-size: 0.9rem; }
     .total { margin-top: 8px; }
+    .lines { display: flex; flex-direction: column; gap: 8px; }
+    .line { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 8px; align-items: center; }
+    .ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); padding: 4px 10px; }
+    .ghost:disabled { opacity: 0.4; cursor: default; }
+    .danger { color: var(--tomato); }
+    .add { align-self: flex-start; background: transparent; color: var(--muted); padding-left: 0; }
+    .add:hover { background: transparent; color: var(--tomato); }
+    .muted { color: var(--muted); }
+    @media (max-width: 600px) {
+      .row { grid-template-columns: 1fr; }
+      .line { grid-template-columns: 1fr 1fr; }
+    }
   `],
 })
 export class RecipeForm {
@@ -74,6 +134,8 @@ export class RecipeForm {
 
   readonly recipeId = Number(this.route.snapshot.paramMap.get('id')) || null;
   readonly dishTypes = toSignal(this.recipes.getDishTypes(), { initialValue: [] });
+  readonly ingredients = toSignal(this.recipes.getIngredients(), { initialValue: [] });
+  readonly units = toSignal(this.recipes.getUnits(), { initialValue: [] });
   readonly error = signal('');
   readonly saving = signal(false);
 
@@ -88,6 +150,7 @@ export class RecipeForm {
       validators: [Validators.required, Validators.min(1), Validators.max(100)],
     }),
     story: new FormControl('', { nonNullable: true }),
+    ingredients: new FormArray<IngredientGroup>([createIngredientGroup()]),
     steps: new FormArray<StepGroup>([]),
   });
 
@@ -97,6 +160,16 @@ export class RecipeForm {
         next: (recipe) => this.fill(recipe),
         error: () => this.error.set('Recipe not found.'),
       });
+    }
+  }
+
+  addIngredient(): void {
+    this.form.controls.ingredients.push(createIngredientGroup());
+  }
+
+  removeIngredient(index: number): void {
+    if (this.form.controls.ingredients.length > 1) {
+      this.form.controls.ingredients.removeAt(index);
     }
   }
 
@@ -119,7 +192,11 @@ export class RecipeForm {
       dishTypeId: v.dishTypeId!,
       servings: v.servings,
       story: v.story.trim() || null,
-      ingredients: [],
+      ingredients: v.ingredients.map((line) => ({
+        ingredientId: line.ingredientId!,
+        quantity: line.quantity ?? null,
+        unitId: line.unitId ?? null,
+      })),
       // order on the server = position in this array
       steps: v.steps.map((s) => ({
         title: s.title.trim(),
@@ -150,6 +227,11 @@ export class RecipeForm {
       servings: recipe.servings,
       story: recipe.story ?? '',
     });
+    this.form.controls.ingredients.clear();
+    recipe.ingredients.forEach((line) => this.form.controls.ingredients.push(createIngredientGroup(line)));
+    if (recipe.ingredients.length === 0) {
+      this.form.controls.ingredients.push(createIngredientGroup());
+    }
     recipe.steps.forEach((step) => this.form.controls.steps.push(createStepGroup(step)));
   }
 }
