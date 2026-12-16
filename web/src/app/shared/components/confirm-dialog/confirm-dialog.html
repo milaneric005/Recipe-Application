@@ -1,11 +1,5 @@
-<div class="backdrop" (click)="cancel()">
-  <div
-    class="card dialog"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="confirm-dialog-title"
-    (click)="$event.stopPropagation()"
-  >
+<div class="backdrop" tabindex="-1" (click)="onBackdropClick($event)" (keydown.escape)="cancel()">
+  <div class="card dialog" role="dialog" aria-modal="true" aria-labelledby="confirm-dialog-title">
     <h2 id="confirm-dialog-title">{{ title() }}</h2>
     @if (message()) {
       <p class="message">{{ message() }}</p>

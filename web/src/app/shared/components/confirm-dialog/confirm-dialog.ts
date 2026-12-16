@@ -36,6 +36,13 @@ export class ConfirmDialog {
     }
   }
 
+  // close only when the click is on the dark background, not inside the dialog
+  onBackdropClick(event: MouseEvent): void {
+    if (event.target === event.currentTarget) {
+      this.cancel();
+    }
+  }
+
   cancel(): void {
     this.cancelled.emit();
   }
