@@ -1,0 +1,109 @@
+<article class="comment" [class.removed]="comment().removed">
+  @if (comment().removed) {
+    <p class="removed-text">This comment was removed.</p>
+  } @else {
+    <header class="head">
+      <span class="author">{{ comment().author }}</span>
+      <span class="muted">
+        {{ comment().createdAt | date: 'dd.MM.yyyy. HH:mm' }}
+        @if (comment().edited) {
+          · edited
+        }
+      </span>
+    </header>
+
+    @if (editing()) {
+      <form class="comment-form" (ngSubmit)="saveEdit()">
+        <textarea
+          rows="3"
+          [attr.maxlength]="maxLength"
+          aria-label="Edit comment"
+          [formControl]="editControl"
+        ></textarea>
+        <div class="form-actions">
+          <button type="submit" [disabled]="editControl.invalid || busy()">
+            {{ busy() ? 'Saving...' : 'Save' }}
+          </button>
+          <button type="button" class="link-btn" (click)="closeForms()">Cancel</button>
+        </div>
+      </form>
+    } @else {
+      <p class="body">{{ comment().body }}</p>
+    }
+
+    @if (!editing()) {
+      <div class="actions">
+        @if (canReply()) {
+          <button type="button" class="link-btn" (click)="startReply()">Reply</button>
+        }
+        @if (isOwn()) {
+          <button type="button" class="link-btn" (click)="startEdit()">Edit</button>
+          <button type="button" class="link-btn" (click)="deleting.set(true)">Delete</button>
+        }
+        @if (canReport()) {
+          @if (reported()) {
+            <span class="reported">Reported ✓</span>
+          } @else {
+            <button type="button" class="link-btn" (click)="reporting.set(true)">⚑ Report</button>
+          }
+        }
+      </div>
+    }
+
+    @if (replying()) {
+      <form class="comment-form" (ngSubmit)="sendReply()">
+        <textarea
+          rows="3"
+          [attr.maxlength]="maxLength"
+          [attr.aria-label]="'Reply to ' + comment().author"
+          [placeholder]="'Reply to ' + comment().author + '...'"
+          [formControl]="replyControl"
+        ></textarea>
+        <div class="form-actions">
+          <button type="submit" [disabled]="replyControl.invalid || busy()">
+            {{ busy() ? 'Sending...' : 'Reply' }}
+          </button>
+          <button type="button" class="link-btn" (click)="closeForms()">Cancel</button>
+        </div>
+      </form>
+    }
+
+    @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+    }
+  }
+
+  @if (comment().replies.length > 0) {
+    <div class="replies" [class.indent]="depth() < 4">
+      @for (reply of comment().replies; track reply.id) {
+        <app-comment-item
+          [comment]="reply"
+          [recipeId]="recipeId()"
+          [depth]="depth() + 1"
+          (changed)="changed.emit()"
+        />
+      }
+    </div>
+  }
+</article>
+
+@if (deleting()) {
+  <app-confirm-dialog
+    title="Delete comment"
+    message="Delete your comment? Replies to it will stay visible."
+    [confirmLabel]="busy() ? 'Deleting...' : 'Delete'"
+    [confirmDisabled]="busy()"
+    (confirmed)="confirmDelete()"
+    (cancelled)="deleting.set(false)"
+  />
+}
+
+@if (reporting()) {
+  <app-report-dialog
+    targetType="COMMENT"
+    [targetId]="comment().id"
+    [targetTitle]="'comment by ' + comment().author"
+    (reported)="onReported()"
+    (closed)="reporting.set(false)"
+  />
+}
