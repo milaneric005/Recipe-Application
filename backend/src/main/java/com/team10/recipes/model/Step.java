@@ -14,17 +14,18 @@ public class Step {
     @JoinColumn(name = "recipe_id", nullable = false)
     private Recipe recipe;
 
-    @Column(name = "step_order", nullable = false)
-    private Integer stepOrder;
+    // step_number in the database starts at 1
+    @Column(name = "step_number", nullable = false)
+    private Short stepOrder;
 
-    @Column(nullable = false, length = 200)
+    @Column(length = 200)
     private String title;
 
-    @Column(columnDefinition = "text")
+    @Column(nullable = false, columnDefinition = "text")
     private String description;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "preparation_type", nullable = false, length = 30)
+    @Convert(converter = PreparationTypeConverter.class)
+    @Column(name = "preparation_type_id", nullable = false)
     private PreparationType preparationType;
 
     @Column(name = "duration_minutes")
@@ -38,8 +39,8 @@ public class Step {
     public Recipe getRecipe() { return recipe; }
     public void setRecipe(Recipe recipe) { this.recipe = recipe; }
 
-    public Integer getStepOrder() { return stepOrder; }
-    public void setStepOrder(Integer stepOrder) { this.stepOrder = stepOrder; }
+    public Integer getStepOrder() { return stepOrder == null ? null : stepOrder.intValue(); }
+    public void setStepOrder(Integer stepOrder) { this.stepOrder = stepOrder == null ? null : stepOrder.shortValue(); }
 
     public String getTitle() { return title; }
     public void setTitle(String title) { this.title = title; }

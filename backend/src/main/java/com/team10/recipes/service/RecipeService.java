@@ -4,9 +4,11 @@ import com.team10.recipes.dto.PageResponse;
 import com.team10.recipes.dto.RecipeDetailsResponse;
 import com.team10.recipes.dto.RecipeRequest;
 import com.team10.recipes.dto.RecipeResponse;
+import com.team10.recipes.dto.StepRequest;
 import com.team10.recipes.model.Ingredient;
 import com.team10.recipes.model.Recipe;
 import com.team10.recipes.model.RecipeIngredient;
+import com.team10.recipes.model.Step;
 import com.team10.recipes.model.Unit;
 import com.team10.recipes.model.User;
 import com.team10.recipes.repository.DishTypeRepository;
@@ -23,6 +25,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -154,6 +157,31 @@ public class RecipeService {
                     .orElseThrow(() -> badRequest("Unit not found"));
             recipe.getIngredients().add(new RecipeIngredient(recipe, ingredient, line.quantity(), unit, position++));
         }
+
+        recipe.replaceSteps(buildSteps(request.steps()));
+    }
+
+    // order of the steps = their position in the request (step_number starts at 1)
+    private List<Step> buildSteps(List<StepRequest> requests) {
+        List<Step> steps = new ArrayList<>();
+        if (requests == null) {
+            return steps;
+        }
+        int number = 1;
+        for (StepRequest request : requests) {
+            if (request.preparationType().isDurationRequired() && request.durationMinutes() == null) {
+                throw badRequest("Step " + number + ": duration is required for this preparation type");
+            }
+            Step step = new Step();
+            step.setStepOrder(number++);
+            step.setTitle(request.title().trim());
+            // description is NOT NULL in the database, an empty one is stored as ""
+            step.setDescription(request.description() == null ? "" : request.description().trim());
+            step.setPreparationType(request.preparationType());
+            step.setDurationMinutes(request.durationMinutes());
+            steps.add(step);
+        }
+        return steps;
     }
 
     // refresh picks up DB-generated values (created_at, total time, rating, photo)
