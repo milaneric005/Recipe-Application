@@ -1,0 +1,39 @@
+<section class="rating" aria-label="Recipe rating">
+  <div class="summary">
+    @if (summary(); as s) {
+      @if (s.averageRating !== null) {
+        <span class="average">★ {{ s.averageRating | number: '1.1-1' }}</span>
+        <span class="muted">{{ s.ratingCount }} {{ s.ratingCount === 1 ? 'rating' : 'ratings' }}</span>
+      } @else {
+        <span class="muted">No ratings yet</span>
+      }
+    }
+  </div>
+
+  @if (canRate()) {
+    <div class="rate">
+      <span class="label">{{ summary()?.myScore ? 'Your rating' : 'Rate this recipe' }}</span>
+      <div class="stars" (mouseleave)="hovered.set(0)">
+        @for (star of stars; track star) {
+          <button
+            type="button"
+            class="star"
+            [class.on]="star <= filled()"
+            [disabled]="saving()"
+            [attr.aria-label]="'Rate ' + star + ' of 5'"
+            (mouseenter)="hovered.set(star)"
+            (click)="rate(star)"
+          >
+            ★
+          </button>
+        }
+      </div>
+    </div>
+  } @else if (!loggedIn()) {
+    <p class="muted"><a routerLink="/login">Log in</a> to rate this recipe.</p>
+  }
+
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+</section>
