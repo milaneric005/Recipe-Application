@@ -37,6 +37,31 @@
         }
       </ul>
 
+      <h2>Preparation</h2>
+      @if (r.steps.length > 0) {
+        <ol class="steps">
+          @for (step of r.steps; track step.id) {
+            <li>
+              <span class="step-number" aria-hidden="true">{{ $index + 1 }}</span>
+              <div class="step-body">
+                @if (step.title) {
+                  <h3>{{ step.title }}</h3>
+                }
+                <p class="meta step-meta">
+                  {{ preparationLabel(step.preparationType) }}
+                  @if (step.durationMinutes !== null) {
+                    · {{ step.durationMinutes }} min
+                  }
+                </p>
+                <p class="step-text">{{ step.description }}</p>
+              </div>
+            </li>
+          }
+        </ol>
+      } @else {
+        <p class="muted">No preparation steps have been added.</p>
+      }
+
       @if (actionError()) {
         <p class="error" role="alert">{{ actionError() }}</p>
       }

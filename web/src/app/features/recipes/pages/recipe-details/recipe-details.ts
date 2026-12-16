@@ -4,7 +4,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../../../services/auth.service';
 import { apiErrorMessage } from '../../../../shared/api-error';
-import { RecipeDetails as Details } from '../../../../shared/models/recipe';
+import { PREPARATION_TYPES, PreparationType, RecipeDetails as Details } from '../../../../shared/models/recipe';
 import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { ReportDialog } from '../../../../shared/components/report-dialog/report-dialog';
 import { RecipeService } from '../../services/recipe.service';
@@ -50,6 +50,11 @@ export class RecipeDetails {
             : apiErrorMessage(err),
         ),
     });
+  }
+
+  preparationLabel(type: PreparationType): string {
+    const option = PREPARATION_TYPES.find((t) => t.value === type);
+    return option ? option.label : type;
   }
 
   onReported(): void {
