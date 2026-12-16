@@ -4,13 +4,17 @@ import com.team10.recipes.dto.PageResponse;
 import com.team10.recipes.dto.RecipeDetailsResponse;
 import com.team10.recipes.dto.RecipeRequest;
 import com.team10.recipes.dto.RecipeResponse;
+import com.team10.recipes.dto.StepRequest;
 import com.team10.recipes.model.Ingredient;
+import com.team10.recipes.model.PreparationMethod;
 import com.team10.recipes.model.Recipe;
 import com.team10.recipes.model.RecipeIngredient;
+import com.team10.recipes.model.Step;
 import com.team10.recipes.model.Unit;
 import com.team10.recipes.model.User;
 import com.team10.recipes.repository.DishTypeRepository;
 import com.team10.recipes.repository.IngredientRepository;
+import com.team10.recipes.repository.PreparationMethodRepository;
 import com.team10.recipes.repository.RecipeRepository;
 import com.team10.recipes.repository.UnitRepository;
 import com.team10.recipes.repository.UserRepository;
@@ -38,6 +42,7 @@ public class RecipeService {
     private final DishTypeRepository dishTypeRepository;
     private final IngredientRepository ingredientRepository;
     private final UnitRepository unitRepository;
+    private final PreparationMethodRepository preparationMethodRepository;
     private final EntityManager entityManager;
 
     public RecipeService(RecipeRepository repository,
@@ -45,12 +50,14 @@ public class RecipeService {
                          DishTypeRepository dishTypeRepository,
                          IngredientRepository ingredientRepository,
                          UnitRepository unitRepository,
+                         PreparationMethodRepository preparationMethodRepository,
                          EntityManager entityManager) {
         this.repository = repository;
         this.userRepository = userRepository;
         this.dishTypeRepository = dishTypeRepository;
         this.ingredientRepository = ingredientRepository;
         this.unitRepository = unitRepository;
+        this.preparationMethodRepository = preparationMethodRepository;
         this.entityManager = entityManager;
     }
 
@@ -142,6 +149,10 @@ public class RecipeService {
         String story = request.story() == null ? "" : request.story().trim();
         recipe.setStory(story.isEmpty() ? null : story);
 
+        if (request.steps() != null) {
+            applySteps(recipe, request.steps());
+        }
+
         recipe.getIngredients().clear();
         short position = 0;
         for (RecipeRequest.Line line : request.ingredients()) {
@@ -153,6 +164,28 @@ public class RecipeService {
             Unit unit = line.unitId() == null ? null : unitRepository.findById(line.unitId())
                     .orElseThrow(() -> badRequest("Unit not found"));
             recipe.getIngredients().add(new RecipeIngredient(recipe, ingredient, line.quantity(), unit, position++));
+        }
+    }
+
+    // total time is recalculated by the trg_recipe_total_time trigger
+    private void applySteps(Recipe recipe, List<StepRequest> steps) {
+        Map<String, PreparationMethod> methodsByName = preparationMethodRepository.findAll()
+                .stream()
+                .collect(Collectors.toMap(PreparationMethod::getName, method -> method));
+
+        recipe.getSteps().clear();
+        short stepNumber = 1;
+        for (StepRequest step : steps) {
+            if (step.preparationType().isDurationRequired() && step.durationMinutes() == null) {
+                throw badRequest("Step " + stepNumber + ": duration is required for this preparation type");
+            }
+            PreparationMethod method = methodsByName.get(step.preparationType().getDatabaseName());
+            if (method == null) {
+                throw badRequest("Preparation type not found");
+            }
+            recipe.getSteps().add(new Step(recipe, stepNumber, step.title().trim(), step.description().trim(),
+                    method, step.durationMinutes()));
+            stepNumber++;
         }
     }
 
@@ -184,9 +217,5 @@ public class RecipeService {
 
     private static ResponseStatusException badRequest(String message) {
         return new ResponseStatusException(HttpStatus.BAD_REQUEST, message);
-    }
-    
-    private static String blankToNull(String value) {
-        return value == null || value.isBlank() ? null : value.trim();
     }
 }

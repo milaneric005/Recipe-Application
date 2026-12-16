@@ -8,7 +8,7 @@ import jakarta.validation.constraints.Size;
 
 public record StepRequest(
         @NotBlank @Size(max = 200) String title,
-        String description,
+        @NotBlank @Size(max = 5000) String description,
         @NotNull PreparationType preparationType,
         @Positive Integer durationMinutes
 ) {

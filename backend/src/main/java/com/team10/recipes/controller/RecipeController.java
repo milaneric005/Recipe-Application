@@ -4,7 +4,6 @@ import com.team10.recipes.dto.PageResponse;
 import com.team10.recipes.dto.RecipeDetailsResponse;
 import com.team10.recipes.dto.RecipeRequest;
 import com.team10.recipes.dto.RecipeResponse;
-import com.team10.recipes.service.CurrentUser;
 import com.team10.recipes.service.JwtService;
 import com.team10.recipes.service.RecipeService;
 import io.jsonwebtoken.JwtException;
@@ -21,12 +20,11 @@ public class RecipeController {
 
     private final RecipeService service;
     private final JwtService jwtService;
-    private final CurrentUser currentUser;
 
-    public RecipeController(RecipeService service, JwtService jwtService, CurrentUser currentUser) {
+    public RecipeController(RecipeService service, JwtService jwtService) {
         this.service = service;
         this.jwtService = jwtService;
-        this.currentUser = currentUser;    }
+    }
 
     @GetMapping
     public List<RecipeResponse> getAll() {

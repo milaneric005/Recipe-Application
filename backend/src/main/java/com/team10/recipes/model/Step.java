@@ -14,18 +14,18 @@ public class Step {
     @JoinColumn(name = "recipe_id", nullable = false)
     private Recipe recipe;
 
-    @Column(name = "step_order", nullable = false)
-    private Integer stepOrder;
+    @Column(name = "step_number", nullable = false)
+    private Short stepNumber;
 
-    @Column(nullable = false, length = 200)
+    @Column(length = 200)
     private String title;
 
-    @Column(columnDefinition = "text")
+    @Column(nullable = false, columnDefinition = "text")
     private String description;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "preparation_type", nullable = false, length = 30)
-    private PreparationType preparationType;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "preparation_type_id", nullable = false)
+    private PreparationMethod preparationMethod;
 
     @Column(name = "duration_minutes")
     private Integer durationMinutes;
@@ -33,23 +33,25 @@ public class Step {
     public Step() {
     }
 
+    public Step(Recipe recipe, short stepNumber, String title, String description,
+                PreparationMethod preparationMethod, Integer durationMinutes) {
+        this.recipe = recipe;
+        this.stepNumber = stepNumber;
+        this.title = title;
+        this.description = description;
+        this.preparationMethod = preparationMethod;
+        this.durationMinutes = durationMinutes;
+    }
+
     public Long getId() { return id; }
 
-    public Recipe getRecipe() { return recipe; }
-    public void setRecipe(Recipe recipe) { this.recipe = recipe; }
-
-    public Integer getStepOrder() { return stepOrder; }
-    public void setStepOrder(Integer stepOrder) { this.stepOrder = stepOrder; }
+    public Short getStepNumber() { return stepNumber; }
 
     public String getTitle() { return title; }
-    public void setTitle(String title) { this.title = title; }
 
     public String getDescription() { return description; }
-    public void setDescription(String description) { this.description = description; }
 
-    public PreparationType getPreparationType() { return preparationType; }
-    public void setPreparationType(PreparationType preparationType) { this.preparationType = preparationType; }
+    public PreparationMethod getPreparationMethod() { return preparationMethod; }
 
     public Integer getDurationMinutes() { return durationMinutes; }
-    public void setDurationMinutes(Integer durationMinutes) { this.durationMinutes = durationMinutes; }
 }
