@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { API_URL } from '../../../shared/api';
 import { Page } from '../../../shared/models/page';
 import {
+  DishTypeOption,
   Ingredient,
   Recipe,
   RecipeDetails,
@@ -54,5 +55,9 @@ export class RecipeService {
 
   private pageParams(page: number, size: number): HttpParams {
     return new HttpParams().set('page', page).set('size', size);
+  }
+
+  getDishTypes(): Observable<DishTypeOption[]> {
+    return this.http.get<DishTypeOption[]>(`${API_URL}/dish-types`);
   }
 }

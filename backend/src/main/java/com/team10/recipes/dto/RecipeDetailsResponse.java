@@ -19,7 +19,8 @@ public record RecipeDetailsResponse(
         Double averageRating,
         String mainPhotoUrl,
         LocalDateTime createdAt,
-        List<IngredientLine> ingredients
+        List<IngredientLine> ingredients,
+        List<StepResponse> steps
 ) {
     public record IngredientLine(
             Long ingredientId,
@@ -52,7 +53,9 @@ public record RecipeDetailsResponse(
                 recipe.getAverageRating(),
                 recipe.getMainPhotoUrl(),
                 recipe.getCreatedAt(),
-                recipe.getIngredients().stream().map(IngredientLine::from).toList()
+                recipe.getIngredients().stream().map(IngredientLine::from).toList(),
+                recipe.getSteps().stream().map(StepResponse::from).toList()
+
         );
     }
 }

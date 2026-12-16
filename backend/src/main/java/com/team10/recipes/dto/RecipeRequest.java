@@ -17,7 +17,8 @@ public record RecipeRequest(
         @NotNull Integer dishTypeId,
         @NotNull @Min(1) @Max(100) Integer servings,
         @Size(max = 5000) String story,
-        @NotEmpty @Valid List<Line> ingredients
+        @NotEmpty @Valid List<Line> ingredients,
+        @Valid List<StepRequest> steps
 ) {
     // quantity == null means "to taste"; a quantity needs a unit (DB check).
     public record Line(
