@@ -58,6 +58,15 @@ h2 {
   padding-left: 0;
 }
 
+.remove:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.total {
+  margin: 8px 0 0;
+}
+
 .actions {
   display: flex;
   align-items: center;
@@ -76,6 +85,7 @@ h2 {
 
 .error {
   color: var(--tomato);
+  margin: 0;
 }
 
 @media (max-width: 600px) {

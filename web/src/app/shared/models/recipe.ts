@@ -60,24 +60,24 @@ export const PREPARATION_TYPES: PreparationTypeOption[] = [
   { value: 'FRYING', label: 'Frying', needsDuration: true },
   { value: 'STEWING', label: 'Stewing', needsDuration: true },
   { value: 'GRILLING', label: 'Grilling', needsDuration: true },
-  { value: 'BREADING', label: 'Breading & deep frying', needsDuration: true },
+  { value: 'BREADING', label: 'Breading and frying', needsDuration: true },
   { value: 'STEAMING', label: 'Steaming', needsDuration: true },
   { value: 'NO_HEAT', label: 'No heat treatment', needsDuration: false },
   { value: 'OTHER', label: 'Other', needsDuration: false },
 ];
 
 export interface Step {
-  id?: number;
+  id: number;
   order: number;
-  title: string;
-  description: string | null;
+  title: string | null;
+  description: string;
   preparationType: PreparationType;
   durationMinutes: number | null;
 }
 
 export interface StepRequest {
   title: string;
-  description: string | null;
+  description: string;
   preparationType: PreparationType;
   durationMinutes: number | null;
 }
