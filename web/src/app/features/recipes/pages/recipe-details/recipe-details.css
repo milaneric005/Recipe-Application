@@ -114,6 +114,23 @@ h1 {
   color: var(--card);
 }
 
+.favorite-btn {
+  background: transparent;
+  color: var(--olive);
+  border: 1px solid var(--olive);
+}
+
+.favorite-btn.active,
+.favorite-btn:hover {
+  background: var(--olive);
+  color: var(--card);
+}
+
+.favorite-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
 .report-btn {
   background: transparent;
   color: var(--muted);
