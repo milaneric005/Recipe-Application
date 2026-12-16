@@ -21,14 +21,16 @@ export interface RecipeIngredientLine {
 export interface RecipeDetails extends Recipe {
   dishTypeId: number;
   ingredients: RecipeIngredientLine[];
+  steps: Step[];
 }
 
 export interface RecipeRequest {
   title: string;
   dishTypeId: number;
   servings: number;
-  story: string;
+  story: string | null;
   ingredients: { ingredientId: number; quantity: number | null; unitId: number | null }[];
+  steps: StepRequest[];
 }
 
 export interface Ingredient {
@@ -40,4 +42,47 @@ export interface Unit {
   id: number;
   name: string;
   abbreviation: string;
+}
+
+export type PreparationType =
+  | 'BOILING' | 'BAKING' | 'FRYING' | 'STEWING' | 'GRILLING'
+  | 'BREADING' | 'STEAMING' | 'NO_HEAT' | 'OTHER';
+
+export interface PreparationTypeOption {
+  value: PreparationType;
+  label: string;
+  needsDuration: boolean;
+}
+
+export const PREPARATION_TYPES: PreparationTypeOption[] = [
+  { value: 'BOILING', label: 'Boiling', needsDuration: true },
+  { value: 'BAKING', label: 'Baking', needsDuration: true },
+  { value: 'FRYING', label: 'Frying', needsDuration: true },
+  { value: 'STEWING', label: 'Stewing', needsDuration: true },
+  { value: 'GRILLING', label: 'Grilling', needsDuration: true },
+  { value: 'BREADING', label: 'Breading & deep frying', needsDuration: true },
+  { value: 'STEAMING', label: 'Steaming', needsDuration: true },
+  { value: 'NO_HEAT', label: 'No heat treatment', needsDuration: false },
+  { value: 'OTHER', label: 'Other', needsDuration: false },
+];
+
+export interface Step {
+  id?: number;
+  order: number;
+  title: string;
+  description: string | null;
+  preparationType: PreparationType;
+  durationMinutes: number | null;
+}
+
+export interface StepRequest {
+  title: string;
+  description: string | null;
+  preparationType: PreparationType;
+  durationMinutes: number | null;
+}
+
+export interface DishTypeOption {
+  id: number;
+  name: string;
 }

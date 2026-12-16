@@ -1,153 +1,155 @@
 import { Component, inject, signal } from '@angular/core';
-import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { forkJoin } from 'rxjs';
-import { AuthService } from '../../../../services/auth.service';
-import { apiErrorMessage } from '../../../../shared/api-error';
-import { Ingredient, RecipeDetails, RecipeRequest, Unit } from '../../../../shared/models/recipe';
-import { LookupType } from '../../../admin/models/lookup-type';
-import { LookupTypeService } from '../../../admin/services/lookup-type.service';
+import { RecipeDetails, RecipeRequest } from '../../../../shared/models/recipe';
+import { StepEditor } from '../../components/step-editor/step-editor';
+import { StepGroup, createStepGroup } from '../../forms/step-form';
 import { RecipeService } from '../../services/recipe.service';
 
 @Component({
   selector: 'app-recipe-form',
-  imports: [ReactiveFormsModule, RouterLink],
-  templateUrl: './recipe-form.html',
-  styleUrl: './recipe-form.css',
+  imports: [ReactiveFormsModule, RouterLink, StepEditor],
+  template: `
+    <h1>{{ recipeId ? 'Edit recipe' : 'New recipe' }}</h1>
+
+    @if (error()) {
+      <p class="err">{{ error() }}</p>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="save()" class="form">
+      <label>Title</label>
+      <input formControlName="title" />
+      @if (form.controls.title.touched && form.controls.title.invalid) {
+        <p class="err">Title is required (max 200 characters).</p>
+      }
+
+      <div class="row">
+        <div>
+          <label>Dish type</label>
+          <select formControlName="dishTypeId">
+            <option [ngValue]="null" disabled>Choose…</option>
+            @for (d of dishTypes(); track d.id) {
+              <option [ngValue]="d.id">{{ d.name }}</option>
+            }
+          </select>
+          @if (form.controls.dishTypeId.touched && form.controls.dishTypeId.invalid) {
+            <p class="err">Choose a dish type.</p>
+          }
+        </div>
+        <div>
+          <label>Servings</label>
+          <input type="number" min="1" max="100" formControlName="servings" />
+        </div>
+      </div>
+
+      <label>Recipe story (optional)</label>
+      <textarea rows="3" formControlName="story"></textarea>
+
+      <h2>Preparation steps</h2>
+      <app-step-editor [steps]="form.controls.steps" />
+
+      <p class="total">Total time: <strong>{{ totalMinutes() }} min</strong> (sum of step durations)</p>
+
+      <div class="actions">
+        <button type="submit" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save recipe' }}</button>
+        <a class="btn secondary" [routerLink]="recipeId ? ['/recipes', recipeId] : ['/']">Cancel</a>
+      </div>
+    </form>
+  `,
+  styles: [`
+    .form { display: flex; flex-direction: column; gap: 6px; max-width: 720px; }
+    .row { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
+    label { font-weight: 600; margin-top: 8px; }
+    .actions { display: flex; gap: 8px; margin-top: 12px; }
+    .secondary { background: var(--line); color: var(--ink); text-decoration: none; }
+    .err { color: var(--tomato); margin: 0; font-size: 0.9rem; }
+    .total { margin-top: 8px; }
+  `],
 })
 export class RecipeForm {
-  private readonly fb = inject(FormBuilder);
-  private readonly recipeService = inject(RecipeService);
-  private readonly lookupService = inject(LookupTypeService);
-  private readonly auth = inject(AuthService);
+  private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly recipes = inject(RecipeService);
 
-  readonly recipeId = Number(inject(ActivatedRoute).snapshot.paramMap.get('id')) || null;
-
-  readonly dishTypes = signal<LookupType[]>([]);
-  readonly ingredients = signal<Ingredient[]>([]);
-  readonly units = signal<Unit[]>([]);
-
-  readonly loading = signal(true);
+  readonly recipeId = Number(this.route.snapshot.paramMap.get('id')) || null;
+  readonly dishTypes = toSignal(this.recipes.getDishTypes(), { initialValue: [] });
+  readonly error = signal('');
   readonly saving = signal(false);
-  readonly error = signal<string | null>(null);
 
-  readonly form = this.fb.group({
-    title: this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(200)]),
-    dishTypeId: this.fb.control<number | null>(null, Validators.required),
-    servings: this.fb.control<number | null>(4, [Validators.required, Validators.min(1), Validators.max(100)]),
-    story: this.fb.nonNullable.control('', Validators.maxLength(5000)),
-    ingredients: this.fb.array([this.line()]),
+  readonly form = new FormGroup({
+    title: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.maxLength(200)],
+    }),
+    dishTypeId: new FormControl<number | null>(null, Validators.required),
+    servings: new FormControl(4, {
+      nonNullable: true,
+      validators: [Validators.required, Validators.min(1), Validators.max(100)],
+    }),
+    story: new FormControl('', { nonNullable: true }),
+    steps: new FormArray<StepGroup>([]),
   });
 
-  get lines(): FormArray {
-    return this.form.controls.ingredients;
-  }
-
   constructor() {
-    forkJoin({
-      dishTypes: this.lookupService.getAll('dish-types'),
-      ingredients: this.recipeService.getIngredients(),
-      units: this.recipeService.getUnits(),
-    }).subscribe({
-      next: ({ dishTypes, ingredients, units }) => {
-        this.dishTypes.set(dishTypes);
-        this.ingredients.set(ingredients);
-        this.units.set(units);
-        if (this.recipeId) {
-          this.loadRecipe(this.recipeId);
-        } else {
-          this.loading.set(false);
-        }
-      },
-      error: (err) => {
-        this.error.set(apiErrorMessage(err));
-        this.loading.set(false);
-      },
-    });
+    if (this.recipeId) {
+      this.recipes.getById(this.recipeId).subscribe({
+        next: (recipe) => this.fill(recipe),
+        error: () => this.error.set('Recipe not found.'),
+      });
+    }
   }
 
-  addLine(): void {
-    this.lines.push(this.line());
-  }
-
-  removeLine(index: number): void {
-    this.lines.removeAt(index);
+  totalMinutes(): number {
+    return this.form.controls.steps.controls.reduce(
+      (sum, group) => sum + (group.controls.durationMinutes.value ?? 0),
+      0,
+    );
   }
 
   save(): void {
-    this.error.set(null);
-    if (this.form.invalid || this.lines.length === 0) {
-      this.form.markAllAsTouched();
-      this.error.set('Please fill in all required fields and add at least one ingredient.');
+    this.form.markAllAsTouched();
+    if (this.form.invalid) {
       return;
     }
-    const value = this.form.getRawValue();
-    const ingredients = value.ingredients.map((l) => ({
-      ingredientId: l.ingredientId!,
-      quantity: l.quantity ?? null,
-      unitId: l.unitId ?? null,
-    }));
-    if (ingredients.some((l) => l.quantity !== null && l.unitId === null)) {
-      this.error.set('Choose a unit for every ingredient that has a quantity.');
-      return;
-    }
-    const request: RecipeRequest = {
-      title: value.title.trim(),
-      dishTypeId: value.dishTypeId!,
-      servings: value.servings!,
-      story: value.story,
-      ingredients,
+
+    const v = this.form.getRawValue();
+    const body: RecipeRequest = {
+      title: v.title.trim(),
+      dishTypeId: v.dishTypeId!,
+      servings: v.servings,
+      story: v.story.trim() || null,
+      ingredients: [],
+      // order on the server = position in this array
+      steps: v.steps.map((s) => ({
+        title: s.title.trim(),
+        description: s.description.trim() || null,
+        preparationType: s.preparationType,
+        durationMinutes: s.durationMinutes,
+      })),
     };
 
     this.saving.set(true);
-    const call = this.recipeId
-      ? this.recipeService.update(this.recipeId, request)
-      : this.recipeService.create(request);
-    call.subscribe({
-      next: (recipe) => this.router.navigate(['/recipes', recipe.id]),
+    const request = this.recipeId
+      ? this.recipes.update(this.recipeId, body)
+      : this.recipes.create(body);
+
+    request.subscribe({
+      next: (saved) => this.router.navigate(['/recipes', saved.id]),
       error: (err) => {
         this.saving.set(false);
-        this.error.set(apiErrorMessage(err));
-      },
-    });
-  }
-
-  private loadRecipe(id: number): void {
-    this.recipeService.getById(id).subscribe({
-      next: (recipe) => {
-        if (recipe.author !== this.auth.currentUser()?.username) {
-          this.error.set('Only the author can edit this recipe.');
-        } else {
-          this.fill(recipe);
-        }
-        this.loading.set(false);
-      },
-      error: (err) => {
-        this.error.set(apiErrorMessage(err));
-        this.loading.set(false);
+        this.error.set(err?.error?.message ?? 'Saving failed.');
       },
     });
   }
 
   private fill(recipe: RecipeDetails): void {
-    this.lines.clear();
-    recipe.ingredients.forEach((l) =>
-      this.lines.push(this.line(l.ingredientId, l.quantity, l.unitId)),
-    );
     this.form.patchValue({
       title: recipe.title,
       dishTypeId: recipe.dishTypeId,
       servings: recipe.servings,
       story: recipe.story ?? '',
     });
-  }
-
-  private line(ingredientId: number | null = null, quantity: number | null = null, unitId: number | null = null) {
-    return this.fb.group({
-      ingredientId: this.fb.control<number | null>(ingredientId, Validators.required),
-      quantity: this.fb.control<number | null>(quantity, Validators.min(0.001)),
-      unitId: this.fb.control<number | null>(unitId),
-    });
+    recipe.steps.forEach((step) => this.form.controls.steps.push(createStepGroup(step)));
   }
 }

@@ -51,6 +51,10 @@ public class Recipe {
     @OneToMany(mappedBy = "recipe", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("position")
     private List<RecipeIngredient> ingredients = new ArrayList<>();
+    
+    @OneToMany(mappedBy = "recipe", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("stepOrder ASC")
+    private List<Step> steps = new ArrayList<>();
 
     public Recipe() {
     }
@@ -84,4 +88,14 @@ public class Recipe {
     public String getMainPhotoUrl() { return mainPhotoUrl; }
 
     public List<RecipeIngredient> getIngredients() { return ingredients; }
+    
+    public List<Step> getSteps() { return steps; }
+
+    public void replaceSteps(List<Step> newSteps) {
+        steps.clear();
+        for (Step step : newSteps) {
+            step.setRecipe(this);
+            steps.add(step);
+        }
+    }
 }

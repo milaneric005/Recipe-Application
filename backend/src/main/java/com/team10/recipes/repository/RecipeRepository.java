@@ -33,6 +33,18 @@ public interface RecipeRepository extends JpaRepository<Recipe, Long> {
             """, nativeQuery = true)
     long countPopular();
     long countByAuthor_IdAndRemovedFalse(Long authorId);
+    
+    List<Recipe> findTop12ByRemovedFalseOrderByCreatedAtDesc();
+
+    @Query(value = """
+            SELECT p.recipe_id
+            FROM popular_recipes_30d p
+            JOIN recipes r ON r.id = p.recipe_id
+            WHERE r.is_removed = false
+            ORDER BY p.avg_score DESC, p.rating_count DESC
+            LIMIT 12
+            """, nativeQuery = true)
+    List<Long> findPopularIds();
 
     List<Recipe> findByAuthor_UsernameIgnoreCaseAndRemovedFalseOrderByCreatedAtDesc(String username);
 }

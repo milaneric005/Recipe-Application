@@ -1,39 +1,40 @@
-<div class="card recipe-card" (click)="open()">
-  @if (recipe().mainPhotoUrl) {
-    <img class="photo" [src]="recipe().mainPhotoUrl" [alt]="recipe().title" />
-  } @else {
-    <div class="photo placeholder">{{ recipe().title.charAt(0) }}</div>
-  }
+<a class="card-link" [routerLink]="['/recipes', recipe().id]">
+  <div class="card recipe-card" (click)="open()">
+    @if (recipe().mainPhotoUrl) {
+      <img class="photo" [src]="recipe().mainPhotoUrl" [alt]="recipe().title" />
+    } @else {
+      <div class="photo placeholder">{{ recipe().title.charAt(0) }}</div>
+    }
 
-  <span class="tag">{{ recipe().dishType }}</span>
-  <h3><a class="title-link" [routerLink]="['/recipes', recipe().id]" (click)="$event.stopPropagation()">{{ recipe().title }}</a></h3>
-  <p class="author">
-    by <a class="author-link" [routerLink]="['/profile', recipe().author]" (click)="$event.stopPropagation()">{{ recipe().author }}</a>
-    · {{ recipe().createdAt | date: 'dd.MM.yyyy.' }}
-  </p>
+    <span class="tag">{{ recipe().dishType }}</span>
+    <h3><a class="title-link" [routerLink]="['/recipes', recipe().id]" (click)="$event.stopPropagation()">{{ recipe().title }}</a></h3>
+    <p class="author">
+      by <a class="author-link" [routerLink]="['/profile', recipe().author]" (click)="$event.stopPropagation()">{{ recipe().author }}</a>
+      · {{ recipe().createdAt | date: 'dd.MM.yyyy.' }}
+    </p>
 
-  <div class="info">
-    <span>{{ recipe().totalTimeMinutes }} min · {{ recipe().servings }} servings</span>
-    <span class="rating">
-      @if (recipe().averageRating !== null) {
-        ★ {{ recipe().averageRating | number: '1.1-1' }}
-      } @else {
-        No ratings
-      }
-    </span>
-  </div>
-
-  @if (canReport()) {
-    <div class="report-row" (click)="$event.stopPropagation()">
-      @if (reported()) {
-        <span class="reported">Reported ✓</span>
-      } @else {
-        <button type="button" class="report-btn" (click)="reporting.set(true)">⚑ Report</button>
-      }
+    <div class="info">
+      <span>{{ recipe().totalTimeMinutes }} min · {{ recipe().servings }} servings</span>
+      <span class="rating">
+        @if (recipe().averageRating !== null) {
+          ★ {{ recipe().averageRating | number: '1.1-1' }}
+        } @else {
+          No ratings
+        }
+      </span>
     </div>
-  }
-</div>
 
+    @if (canReport()) {
+      <div class="report-row" (click)="$event.stopPropagation()">
+        @if (reported()) {
+          <span class="reported">Reported ✓</span>
+        } @else {
+          <button type="button" class="report-btn" (click)="reporting.set(true)">⚑ Report</button>
+        }
+      </div>
+    }
+  </div>
+</a>
 @if (reporting()) {
   <app-report-dialog
     targetType="RECIPE"
