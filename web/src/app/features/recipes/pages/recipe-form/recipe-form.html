@@ -1,12 +1,18 @@
 <section class="container">
   <h1>{{ recipeId ? 'Edit recipe' : 'New recipe' }}</h1>
 
-  @if (loading()) {
+  @if (loadError()) {
+    <p class="error" role="alert">{{ loadError() }}</p>
+    <a routerLink="/">Back to recipes</a>
+  } @else if (loading()) {
     <p class="muted">Loading...</p>
   } @else {
     <form class="card recipe-form" [formGroup]="form" (ngSubmit)="save()">
       <label for="title">Title</label>
       <input id="title" formControlName="title" maxlength="200" />
+      @if (form.controls.title.touched && form.controls.title.invalid) {
+        <p class="error">Title is required (max 200 characters).</p>
+      }
 
       <div class="row">
         <div class="field">
@@ -17,23 +23,29 @@
               <option [ngValue]="type.id">{{ type.name }}</option>
             }
           </select>
+          @if (form.controls.dishTypeId.touched && form.controls.dishTypeId.invalid) {
+            <p class="error">Choose a dish type.</p>
+          }
         </div>
         <div class="field">
           <label for="servings">Servings</label>
           <input id="servings" type="number" min="1" max="100" formControlName="servings" />
+          @if (form.controls.servings.touched && form.controls.servings.invalid) {
+            <p class="error">Servings must be between 1 and 100.</p>
+          }
         </div>
       </div>
 
-      <label for="story">Recipe story</label>
-      <textarea id="story" rows="4" formControlName="story"></textarea>
+      <label for="story">Recipe story (optional)</label>
+      <textarea id="story" rows="4" maxlength="5000" formControlName="story"></textarea>
 
       <h2>Ingredients</h2>
       @if (ingredients().length === 0) {
         <p class="muted">No ingredients are available yet. An administrator has to add them first.</p>
       }
-      <div formArrayName="ingredients" class="lines">
-        @for (line of lines.controls; track line; let i = $index) {
-          <div class="line" [formGroupName]="i">
+      <div class="lines">
+        @for (line of form.controls.ingredients.controls; track line; let i = $index) {
+          <div class="line" [formGroup]="line">
             <select formControlName="ingredientId" [attr.aria-label]="'Ingredient ' + (i + 1)">
               <option [ngValue]="null" disabled>Ingredient</option>
               @for (ingredient of ingredients(); track ingredient.id) {
@@ -54,12 +66,36 @@
                 <option [ngValue]="unit.id">{{ unit.abbreviation }}</option>
               }
             </select>
-            <button type="button" class="remove" (click)="removeLine(i)" [attr.aria-label]="'Remove ingredient ' + (i + 1)">✕</button>
+            <button
+              type="button"
+              class="remove"
+              [disabled]="form.controls.ingredients.length === 1"
+              (click)="removeIngredient(i)"
+              [attr.aria-label]="'Remove ingredient ' + (i + 1)"
+            >
+              ✕
+            </button>
           </div>
+          @if (line.touched && line.controls.ingredientId.invalid) {
+            <p class="error">Choose an ingredient.</p>
+          }
+          @if (line.touched && line.controls.quantity.invalid) {
+            <p class="error">Quantity must be greater than 0.</p>
+          }
+          @if (line.hasError('unitRequired')) {
+            <p class="error">Choose a unit for this quantity (or leave the quantity empty for "to taste").</p>
+          }
         }
       </div>
-      <button type="button" class="add" (click)="addLine()">+ Add ingredient</button>
+      <button type="button" class="add" (click)="addIngredient()">+ Add ingredient</button>
 
+      <h2>Preparation steps</h2>
+      <app-step-editor [steps]="form.controls.steps" />
+      <p class="total">Total time: <strong>{{ totalMinutes() }} min</strong></p>
+
+      @if (submitted() && form.invalid) {
+        <p class="error" role="alert">Please correct the marked fields.</p>
+      }
       @if (error()) {
         <p class="error" role="alert">{{ error() }}</p>
       }
