@@ -1,0 +1,30 @@
+@if (auth.currentUser()) {
+  <div class="toasts" role="status" aria-live="polite">
+    @for (notification of toasts(); track notification.id) {
+      <div
+        class="card toast"
+        tabindex="0"
+        (click)="open(notification)"
+        (keydown.enter)="open(notification)"
+        (mouseenter)="pause(notification.id)"
+        (mouseleave)="resume(notification.id)"
+        (focusin)="pause(notification.id)"
+        (focusout)="resume(notification.id)"
+      >
+        <div class="top">
+          <span class="tag">{{ typeLabel(notification) }}</span>
+          <button
+            type="button"
+            class="close"
+            aria-label="Dismiss notification"
+            (click)="dismiss(notification.id); $event.stopPropagation()"
+            (keydown.enter)="$event.stopPropagation()"
+          >
+            &times;
+          </button>
+        </div>
+        <p class="message">{{ notification.message }}</p>
+      </div>
+    }
+  </div>
+}
