@@ -1,5 +1,17 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import {
+  Component,
+  Injector,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
+import { skip } from 'rxjs';
 import { ReportService } from '../../../../services/report.service';
 import { apiErrorMessage } from '../../../../shared/api-error';
 import { Report, ReportStatus } from '../../../../shared/models/report';
@@ -15,6 +27,8 @@ type Filter = 'ALL' | 'ACTIVE' | 'HANDLED';
 })
 export class MyReports {
   private readonly reportService = inject(ReportService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly injector = inject(Injector);
 
   readonly reports = signal<Report[]>([]);
   readonly loading = signal(true);
@@ -40,6 +54,9 @@ export class MyReports {
     }
   });
 
+  readonly focusedId = signal<number | null>(null);
+  private focusTargetId: number | null = null;
+
   readonly withdrawing = signal<Report | null>(null);
   readonly busy = signal(false);
 
@@ -54,6 +71,19 @@ export class MyReports {
 
   constructor() {
     this.load();
+    this.focusTargetId = this.routeTargetId();
+    this.route.queryParamMap.pipe(skip(1), takeUntilDestroyed()).subscribe(() => {
+      this.focusTargetId = this.routeTargetId();
+      this.focusedId.set(null);
+      this.actionError.set(null);
+      this.load();
+    });
+    effect(() => {
+      const reports = this.reports();
+      if (!this.loading() && !this.loadError()) {
+        untracked(() => this.focusTarget(reports));
+      }
+    });
   }
 
   load(): void {
@@ -102,5 +132,28 @@ export class MyReports {
         this.withdrawing.set(null);
       },
     });
+  }
+
+  private routeTargetId(): number | null {
+    const id = Number(this.route.snapshot.queryParamMap.get('id'));
+    return Number.isInteger(id) && id > 0 ? id : null;
+  }
+
+  private focusTarget(reports: Report[]): void {
+    const id = this.focusTargetId;
+    if (id === null) {
+      return;
+    }
+    this.focusTargetId = null;
+    if (!reports.some((r) => r.id === id)) {
+      this.actionError.set('The report from the notification was not found.');
+      return;
+    }
+    this.filter.set('ALL');
+    this.focusedId.set(id);
+    afterNextRender(
+      () => document.getElementById(`report-${id}`)?.scrollIntoView({ block: 'center' }),
+      { injector: this.injector },
+    );
   }
 }
