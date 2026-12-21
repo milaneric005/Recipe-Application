@@ -5,10 +5,11 @@ import { filter } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
 import { ConfirmDialog } from '../../shared/components/confirm-dialog/confirm-dialog';
 import { NotificationService } from '../../features/notifications/services/notification.service';
+import { NotificationToast } from '../../features/notifications/components/notification-toast/notification-toast';
 
 @Component({
   selector: 'app-navbar',
-  imports: [RouterLink, RouterLinkActive, ConfirmDialog],
+  imports: [RouterLink, RouterLinkActive, ConfirmDialog, NotificationToast],
   templateUrl: './navbar.html',
   styleUrl: './navbar.css'
 })
@@ -24,8 +25,10 @@ export class Navbar {
     effect(() => {
       if (this.auth.currentUser()) {
         this.notifications.refreshUnreadCount();
+        this.notifications.connect();
       } else {
         this.notifications.clearUnreadCount();
+        this.notifications.disconnect();
       }
     });
     this.router.events
