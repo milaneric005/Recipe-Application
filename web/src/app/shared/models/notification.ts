@@ -23,3 +23,8 @@ export interface AppNotification {
 export interface UnreadCount {
   count: number;
 }
+
+export interface NotificationEvent {
+  notification: AppNotification;
+  unreadCount: number;
+}

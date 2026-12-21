@@ -32,7 +32,14 @@
   } @else {
     <ul class="list">
       @for (notification of visibleNotifications(); track notification.id) {
-        <li class="card notification" [class.read]="notification.read">
+        <li
+          class="card notification"
+          [class.read]="notification.read"
+          [class.clickable]="link(notification) !== null"
+          [attr.tabindex]="link(notification) !== null ? 0 : null"
+          (click)="openCard(notification)"
+          (keydown.enter)="openCard(notification)"
+        >
           <div class="top">
             <span class="tag">{{ typeLabel(notification) }}</span>
             <span class="date">{{ notification.createdAt | date: 'dd.MM.yyyy. HH:mm' }}</span>
@@ -44,7 +51,8 @@
                 class="tag link-btn"
                 [routerLink]="url"
                 [queryParams]="linkParams(notification)"
-                (click)="open(notification)"
+                (click)="open(notification); $event.stopPropagation()"
+                (keydown.enter)="$event.stopPropagation()"
                 >Open</a
               >
             }
@@ -52,7 +60,8 @@
               type="button"
               class="tag link-btn"
               [disabled]="busy()"
-              (click)="toggleRead(notification)"
+              (click)="toggleRead(notification); $event.stopPropagation()"
+              (keydown.enter)="$event.stopPropagation()"
             >
               {{ notification.read ? 'Mark as unread' : 'Mark as read' }}
             </button>
