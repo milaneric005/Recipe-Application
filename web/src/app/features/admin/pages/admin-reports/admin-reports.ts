@@ -1,6 +1,17 @@
-import { Component, inject, signal } from '@angular/core';
+import {
+  Component,
+  Injector,
+  afterNextRender,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
+import { skip } from 'rxjs';
 import { apiErrorMessage } from '../../../../shared/api-error';
 import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { Report, ReportStatus } from '../../../../shared/models/report';
@@ -14,6 +25,8 @@ import { AdminReportFilter, AdminReportService } from '../../services/admin-repo
 })
 export class AdminReports {
   private readonly reportService = inject(AdminReportService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly injector = inject(Injector);
 
   readonly filters: { key: AdminReportFilter; label: string }[] = [
     { key: 'active', label: 'Active' },
@@ -29,6 +42,8 @@ export class AdminReports {
   readonly actionError = signal('');
 
   readonly expandedId = signal<number | null>(null);
+  readonly focusedId = signal<number | null>(null);
+  private focusTargetId: number | null = null;
 
   readonly accepting = signal<Report | null>(null);
   readonly rejecting = signal<Report | null>(null);
@@ -50,6 +65,20 @@ export class AdminReports {
 
   constructor() {
     this.load();
+    this.focusTargetId = this.routeTargetId();
+    this.route.queryParamMap.pipe(skip(1), takeUntilDestroyed()).subscribe(() => {
+      this.focusTargetId = this.routeTargetId();
+      this.focusedId.set(null);
+      this.clearMessages();
+      this.filter.set('active');
+      this.load();
+    });
+    effect(() => {
+      const reports = this.reports();
+      if (!this.loading() && !this.loadError()) {
+        untracked(() => this.focusTarget(reports));
+      }
+    });
   }
 
   selectFilter(filter: AdminReportFilter): void {
@@ -154,5 +183,34 @@ export class AdminReports {
   private clearMessages(): void {
     this.notice.set('');
     this.actionError.set('');
+  }
+
+  private routeTargetId(): number | null {
+    const id = Number(this.route.snapshot.queryParamMap.get('id'));
+    return Number.isInteger(id) && id > 0 ? id : null;
+  }
+
+  private focusTarget(reports: Report[]): void {
+    const id = this.focusTargetId;
+    if (id === null) {
+      return;
+    }
+    if (reports.some((r) => r.id === id)) {
+      this.focusTargetId = null;
+      this.expandedId.set(id);
+      this.focusedId.set(id);
+      afterNextRender(
+        () => document.getElementById(`report-${id}`)?.scrollIntoView({ block: 'center' }),
+        { injector: this.injector },
+      );
+      return;
+    }
+    if (this.filter() === 'active') {
+      this.filter.set('handled');
+      this.load();
+      return;
+    }
+    this.focusTargetId = null;
+    this.actionError.set('The report from the notification was not found.');
   }
 }
