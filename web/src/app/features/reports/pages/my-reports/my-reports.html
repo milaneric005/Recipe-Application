@@ -25,7 +25,12 @@
   } @else {
     <div class="list">
       @for (report of visibleReports(); track report.id) {
-        <article class="card report" [class.closed]="report.status !== 'NEW'">
+        <article
+          class="card report"
+          [id]="'report-' + report.id"
+          [class.closed]="report.status !== 'NEW'"
+          [class.focused]="focusedId() === report.id"
+        >
           <div class="top">
             <div>
               <span class="type">{{ typeLabel(report) }}</span>

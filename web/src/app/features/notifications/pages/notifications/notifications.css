@@ -113,3 +113,13 @@ button:disabled {
 p.error {
   margin: 0 0 12px;
 }
+
+.notification.clickable {
+  cursor: pointer;
+}
+
+.notification.clickable:hover,
+.notification.clickable:focus-visible {
+  border-color: var(--tomato);
+  outline: none;
+}

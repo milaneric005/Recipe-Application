@@ -1,7 +1,9 @@
 import { Component, Injector, afterNextRender, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
+import { skip } from 'rxjs';
 import { apiErrorMessage } from '../../../../shared/api-error';
 import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import {
@@ -71,6 +73,14 @@ export class AdminCategorySuggestions {
     const id = Number(this.route.snapshot.queryParamMap.get('id'));
     this.focusTargetId = Number.isInteger(id) && id > 0 ? id : null;
     this.load();
+    this.route.queryParamMap.pipe(skip(1), takeUntilDestroyed()).subscribe((params) => {
+      const targetId = Number(params.get('id'));
+      this.focusTargetId = Number.isInteger(targetId) && targetId > 0 ? targetId : null;
+      this.focusedId.set(null);
+      this.clearMessages();
+      this.filter.set('pending');
+      this.load();
+    });
   }
 
   selectFilter(filter: AdminCategorySuggestionFilter): void {

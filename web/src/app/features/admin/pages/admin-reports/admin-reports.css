@@ -243,3 +243,8 @@ button:disabled {
     grid-template-columns: 1fr;
   }
 }
+
+tr.focused {
+  outline: 2px solid var(--tomato);
+  outline-offset: -2px;
+}

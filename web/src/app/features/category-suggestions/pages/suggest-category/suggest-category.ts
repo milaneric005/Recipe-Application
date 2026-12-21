@@ -1,7 +1,9 @@
 import { Component, Injector, afterNextRender, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
+import { skip } from 'rxjs';
 import { apiErrorMessage } from '../../../../shared/api-error';
 import {
   CategorySuggestion,
@@ -55,6 +57,10 @@ export class SuggestCategory {
 
   constructor() {
     this.load();
+    this.route.queryParamMap.pipe(skip(1), takeUntilDestroyed()).subscribe(() => {
+      this.focusedId.set(null);
+      this.load();
+    });
   }
 
   load(): void {

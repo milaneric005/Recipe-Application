@@ -42,7 +42,11 @@
       </thead>
       <tbody>
         @for (report of reports(); track report.id) {
-          <tr [class.expanded]="expandedId() === report.id">
+          <tr
+            [id]="'report-' + report.id"
+            [class.expanded]="expandedId() === report.id"
+            [class.focused]="focusedId() === report.id"
+          >
             <td>
               <span class="type">{{ typeLabel(report) }}</span>
               <div class="title">{{ report.targetTitle }}</div>
