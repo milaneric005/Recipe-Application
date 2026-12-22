@@ -3,7 +3,7 @@ import { DatePipe } from '@angular/common';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../../../services/auth.service';
 import { apiErrorMessage } from '../../../../shared/api-error';
-import { RecipeComment } from '../../../../shared/models/comment';
+import { CommentPhoto, RecipeComment } from '../../../../shared/models/comment';
 import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { ReportDialog } from '../../../../shared/components/report-dialog/report-dialog';
 import { CommentService } from '../../services/comment.service';
@@ -34,6 +34,8 @@ export class CommentItem {
   readonly deleting = signal(false);
   readonly reporting = signal(false);
   readonly reported = signal(false);
+  readonly reportingPhoto = signal<CommentPhoto | null>(null);
+  readonly reportedPhotoIds = signal<ReadonlySet<number>>(new Set());
   readonly busy = signal(false);
   readonly error = signal<string | null>(null);
 
@@ -122,10 +124,15 @@ export class CommentItem {
     this.reported.set(true);
   }
 
+  onPhotoReported(photo: CommentPhoto): void {
+    this.reportingPhoto.set(null);
+    this.reportedPhotoIds.update((ids) => new Set(ids).add(photo.id));
+  }
+
   private done(): void {
     this.busy.set(false);
     this.closeForms();
-    this.changed.emit(); 
+    this.changed.emit();
   }
 
   private fail(err: unknown): void {

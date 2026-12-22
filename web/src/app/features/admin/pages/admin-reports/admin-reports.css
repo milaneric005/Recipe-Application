@@ -65,6 +65,22 @@ tr.expanded td {
   font-weight: 500;
 }
 
+.thumb {
+  display: block;
+  width: 64px;
+  height: 64px;
+  margin-top: 6px;
+  object-fit: cover;
+  border: 1px solid var(--line);
+}
+
+.report-photo {
+  display: block;
+  max-width: 320px;
+  max-height: 320px;
+  border: 1px solid var(--line);
+}
+
 .reason-cell {
   max-width: 260px;
   overflow: hidden;
