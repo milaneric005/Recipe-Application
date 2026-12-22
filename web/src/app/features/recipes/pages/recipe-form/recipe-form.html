@@ -47,11 +47,25 @@
           <img class="photo-preview" [src]="preview" alt="Recipe photo preview" />
         }
         <p class="muted">Drag an image here or choose a file (JPEG, PNG, WebP or GIF, up to 5 MB).</p>
-        <input id="photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif" (change)="onPhotoPicked($event)" />
-        @if (photoFile()) {
-          <button type="button" class="remove-photo" (click)="removePickedPhoto()">Undo selection</button>
-        }
+        <div class="file-picker">
+          <button type="button" (click)="photoInput.click()">Choose file</button>
+          <span class="muted">{{ photoFile()?.name ?? 'No file selected' }}</span>
+          @if (photoFile()) {
+            <button type="button" class="remove-photo" (click)="removePickedPhoto()">Undo selection</button>
+          }
+        </div>
+        <input
+          #photoInput
+          id="photo"
+          type="file"
+          hidden
+          accept="image/jpeg,image/png,image/webp,image/gif"
+          (change)="onPhotoPicked($event)"
+        />
       </div>
+      @if (photoError()) {
+        <p class="error">{{ photoError() }}</p>
+      }
       @if (photoError()) {
         <p class="error">{{ photoError() }}</p>
       }
