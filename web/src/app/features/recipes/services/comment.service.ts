@@ -2,7 +2,12 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { API_URL } from '../../../shared/api';
-import { CommentRequest, CommentSort, RecipeComment } from '../../../shared/models/comment';
+import {
+  CommentPhoto,
+  CommentRequest,
+  CommentSort,
+  RecipeComment,
+} from '../../../shared/models/comment';
 
 @Injectable({ providedIn: 'root' })
 export class CommentService {
@@ -24,5 +29,12 @@ export class CommentService {
 
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`${API_URL}/comments/${id}`);
+  }
+
+  // photos of the prepared dish are sent as multipart/form-data, every file under the name "files"
+  uploadPhotos(commentId: number, files: File[]): Observable<CommentPhoto[]> {
+    const form = new FormData();
+    files.forEach((file) => form.append('files', file, file.name));
+    return this.http.post<CommentPhoto[]>(`${API_URL}/comments/${commentId}/photos`, form);
   }
 }

@@ -15,10 +15,11 @@ public record CommentResponse(
         boolean removed,
         OffsetDateTime createdAt,
         OffsetDateTime updatedAt,
+        List<PhotoResponse> photos,
         List<CommentResponse> replies
 ) {
-    // a removed comment keeps its place (so its replies stay visible), but without author and text
-    public static CommentResponse from(Comment comment, List<CommentResponse> replies) {
+    // a removed comment keeps its place (so its replies stay visible), but without author, text and photos
+    public static CommentResponse from(Comment comment, List<PhotoResponse> photos, List<CommentResponse> replies) {
         return new CommentResponse(
                 comment.getId(),
                 comment.getParentId(),
@@ -28,6 +29,7 @@ public record CommentResponse(
                 comment.isRemoved(),
                 comment.getCreatedAt(),
                 comment.getUpdatedAt(),
+                comment.isRemoved() ? List.of() : new ArrayList<>(photos),
                 new ArrayList<>(replies)
         );
     }

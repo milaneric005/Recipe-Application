@@ -7,6 +7,7 @@ export interface Report {
   targetType: ReportTargetType;
   targetId: number;
   targetTitle: string;
+  photoUrl: string | null;
   reporter: string;
   reason: string;
   status: ReportStatus;

@@ -19,6 +19,7 @@
         aria-label="New comment"
         [formControl]="newComment"
       ></textarea>
+      <app-photo-picker [(files)]="photos" [maxFiles]="maxPhotos" [disabled]="posting()" />
       <div class="form-row">
         <small class="counter">{{ newComment.value.length }}/{{ maxLength }}</small>
         <button type="submit" [disabled]="newComment.invalid || posting()">

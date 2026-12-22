@@ -1,6 +1,6 @@
 package com.team10.recipes.config;
 
-import org.springframework.beans.factory.annotation.Value;
+import com.team10.recipes.service.PhotoStorageService;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
@@ -11,10 +11,10 @@ import java.nio.file.Path;
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
 
-    private final String uploadDir;
+    private final PhotoStorageService photoStorage;
 
-    public WebConfig(@Value("${app.upload-dir:uploads}") String uploadDir) {
-        this.uploadDir = uploadDir;
+    public WebConfig(PhotoStorageService photoStorage) {
+        this.photoStorage = photoStorage;
     }
 
     @Override
@@ -25,12 +25,14 @@ public class WebConfig implements WebMvcConfigurer {
                 .allowedHeaders("*");
     }
 
+    // uploaded photos are served from the uploads folder, for example http://localhost:8080/uploads/name.jpg
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        String location = Path.of(uploadDir).toAbsolutePath().normalize().toUri().toString();
+        String location = photoStorage.getUploadDir().toUri().toString();
         if (!location.endsWith("/")) {
             location += "/";
         }
-        registry.addResourceHandler("/uploads/**").addResourceLocations(location);
+        registry.addResourceHandler(PhotoStorageService.URL_PREFIX + "**")
+                .addResourceLocations(location);
     }
 }

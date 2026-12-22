@@ -2,6 +2,9 @@ package com.team10.recipes.model;
 
 import jakarta.persistence.*;
 
+import java.time.OffsetDateTime;
+
+// one table for all photos: recipe (main/additional), step or comment
 @Entity
 @Table(name = "photos")
 public class Photo {
@@ -10,6 +13,7 @@ public class Photo {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    // id of the user who uploaded the photo
     @Column(name = "uploaded_by", nullable = false)
     private Long uploadedBy;
 
@@ -18,6 +22,12 @@ public class Photo {
 
     @Column(name = "recipe_id")
     private Long recipeId;
+
+    @Column(name = "step_id")
+    private Long stepId;
+
+    @Column(name = "comment_id")
+    private Long commentId;
 
     @Column(name = "is_main", nullable = false)
     private boolean main;
@@ -28,26 +38,14 @@ public class Photo {
     @Column(name = "is_removed", nullable = false)
     private boolean removed = false;
 
+    @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
+    private OffsetDateTime createdAt;
+
     public Photo() {
     }
 
+    // recipe photo (main or additional)
     public Photo(Long uploadedBy, Long recipeId, boolean main) {
         this.uploadedBy = uploadedBy;
         this.recipeId = recipeId;
-        this.main = main;
-    }
-
-    public Long getId() { return id; }
-
-    public Long getUploadedBy() { return uploadedBy; }
-
-    public String getUrl() { return url; }
-    public void setUrl(String url) { this.url = url; }
-
-    public Long getRecipeId() { return recipeId; }
-
-    public boolean isMain() { return main; }
-
-    public boolean isRemoved() { return removed; }
-    public void setRemoved(boolean removed) { this.removed = removed; }
-}
+        this.main
