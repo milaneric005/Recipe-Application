@@ -13,6 +13,9 @@ import { RecipeService } from '../../services/recipe.service';
 import { RecipeComments } from '../../components/recipe-comments/recipe-comments';
 import { RecipeRating } from '../../components/recipe-rating/recipe-rating';
 
+const MIN_SERVINGS = 1;
+const MAX_SERVINGS = 100;
+
 @Component({
   selector: 'app-recipe-details',
   imports: [DatePipe, DecimalPipe, RouterLink, ConfirmDialog, ReportDialog, RecipeRating, RecipeComments],
@@ -38,6 +41,11 @@ export class RecipeDetails {
   // null until the status is loaded; stays null for guests, so the button is not shown
   readonly favorite = signal<boolean | null>(null);
   readonly favoriteBusy = signal(false);
+
+  // number of servings chosen by the viewer; null = the recipe's original servings
+  private readonly chosenServings = signal<number | null>(null);
+  readonly servings = computed(() => this.chosenServings() ?? this.recipe()?.servings ?? 1);
+  readonly isScaled = computed(() => this.servings() !== this.recipe()?.servings);
 
   readonly isAuthor = computed(() => {
     const user = this.auth.currentUser();
@@ -67,6 +75,31 @@ export class RecipeDetails {
   // keep the average in the header in sync after the user rates
   onRated(summary: RatingSummary): void {
     this.recipe.update((r) => (r ? { ...r, averageRating: summary.averageRating } : r));
+  }
+
+  // the original quantities are never changed, the scaled ones are calculated from them
+  scaled(quantity: number): number {
+    const original = this.recipe()?.servings ?? 1;
+    return (quantity * this.servings()) / original;
+  }
+
+  changeServings(delta: number): void {
+    this.chosenServings.set(this.clampServings(this.servings() + delta));
+  }
+
+  setServings(input: HTMLInputElement): void {
+    const value = Number.parseInt(input.value, 10);
+    const next = Number.isNaN(value) ? this.servings() : this.clampServings(value);
+    this.chosenServings.set(next);
+    input.value = String(next);
+  }
+
+  resetServings(): void {
+    this.chosenServings.set(null);
+  }
+
+  private clampServings(value: number): number {
+    return Math.min(MAX_SERVINGS, Math.max(MIN_SERVINGS, value));
   }
 
   preparationLabel(type: PreparationType): string {
