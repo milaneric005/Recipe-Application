@@ -199,7 +199,10 @@ public class ReportService {
     }
 
     private ReportResponse toResponse(Report report) {
-        return ReportResponse.from(report, targetTitle(report));
+        String photoUrl = report.getTargetType() == ReportTargetType.PHOTO && report.getTargetPhotoId() != null
+                ? reportRepository.findPhotoUrl(report.getTargetPhotoId())
+                : null;
+        return ReportResponse.from(report, targetTitle(report), photoUrl);
     }
 
     private User requireAdmin(String username) {

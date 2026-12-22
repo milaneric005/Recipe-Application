@@ -47,6 +47,10 @@ public interface ReportRepository extends JpaRepository<Report, Long> {
     @Query(value = "SELECT EXISTS (SELECT 1 FROM photos WHERE id = :id AND NOT is_removed)", nativeQuery = true)
     boolean photoExists(@Param("id") Long id);
 
+    // the admin has to see the reported photo before deciding
+    @Query(value = "SELECT url FROM photos WHERE id = :id", nativeQuery = true)
+    String findPhotoUrl(@Param("id") Long id);
+
     @Modifying
     @Query(value = "UPDATE comments SET is_removed = true WHERE id = :id", nativeQuery = true)
     int removeComment(@Param("id") Long id);

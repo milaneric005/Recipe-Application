@@ -11,6 +11,7 @@ public record ReportResponse(
         ReportTargetType targetType,
         Long targetId,
         String targetTitle,
+        String photoUrl,
         String reporter,
         String reason,
         ReportStatus status,
@@ -19,12 +20,13 @@ public record ReportResponse(
         OffsetDateTime createdAt,
         OffsetDateTime handledAt
 ) {
-    public static ReportResponse from(Report report, String targetTitle) {
+    public static ReportResponse from(Report report, String targetTitle, String photoUrl) {
         return new ReportResponse(
                 report.getId(),
                 report.getTargetType(),
                 report.getTargetId(),
                 targetTitle,
+                PhotoResponse.absoluteUrl(photoUrl),
                 report.getReporter().getUsername(),
                 report.getReason(),
                 report.getStatus(),
