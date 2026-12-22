@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnDestroy, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -16,7 +16,7 @@ import { RecipeService } from '../../services/recipe.service';
   templateUrl: './recipe-form.html',
   styleUrl: './recipe-form.css',
 })
-export class RecipeForm {
+export class RecipeForm implements OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly recipes = inject(RecipeService);
@@ -32,6 +32,14 @@ export class RecipeForm {
   readonly error = signal('');
   readonly submitted = signal(false);
   readonly saving = signal(false);
+
+  // main photo: the picked file, its preview and the photo the recipe already has
+  readonly photoFile = signal<File | null>(null);
+  readonly photoPreview = signal<string | null>(null);
+  readonly photoError = signal('');
+  readonly dragging = signal(false);
+  // set once the recipe exists on the server, so a retry after a failed photo upload updates instead of creating again
+  private readonly savedId = signal<number | null>(null);
 
   readonly form = new FormGroup({
     title: new FormControl('', {
@@ -81,6 +89,31 @@ export class RecipeForm {
     );
   }
 
+  onPhotoPicked(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.setPhoto(input.files?.[0] ?? null);
+    input.value = '';
+  }
+
+  onDragOver(event: DragEvent): void {
+    event.preventDefault();
+    this.dragging.set(true);
+  }
+
+  onDrop(event: DragEvent): void {
+    event.preventDefault();
+    this.dragging.set(false);
+    this.setPhoto(event.dataTransfer?.files?.[0] ?? null);
+  }
+
+  removePickedPhoto(): void {
+    this.setPhoto(null);
+  }
+
+  ngOnDestroy(): void {
+    this.revokePreview();
+  }
+
   save(): void {
     this.form.markAllAsTouched();
     this.error.set('');
@@ -110,12 +143,14 @@ export class RecipeForm {
     };
 
     this.saving.set(true);
-    const request = this.recipeId
-      ? this.recipes.update(this.recipeId, body)
-      : this.recipes.create(body);
+    const id = this.recipeId ?? this.savedId();
+    const request = id ? this.recipes.update(id, body) : this.recipes.create(body);
 
     request.subscribe({
-      next: (saved) => this.router.navigate(['/recipes', saved.id]),
+      next: (saved) => {
+        this.savedId.set(saved.id);
+        this.uploadPhotoThenOpen(saved.id);
+      },
       error: (err) => {
         this.saving.set(false);
         this.error.set(apiErrorMessage(err));
@@ -123,7 +158,50 @@ export class RecipeForm {
     });
   }
 
+  private uploadPhotoThenOpen(id: number): void {
+    const file = this.photoFile();
+    if (!file) {
+      this.router.navigate(['/recipes', id]);
+      return;
+    }
+    this.recipes.uploadPhoto(id, file).subscribe({
+      next: () => this.router.navigate(['/recipes', id]),
+      error: (err) => {
+        this.saving.set(false);
+        this.error.set(`The recipe was saved, but the photo was not uploaded: ${apiErrorMessage(err)}`);
+      },
+    });
+  }
+
+  private setPhoto(file: File | null): void {
+    this.photoError.set('');
+    if (file) {
+      if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type)) {
+        this.photoError.set('Only JPEG, PNG, WebP and GIF images are allowed.');
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        this.photoError.set('The photo must be at most 5 MB.');
+        return;
+      }
+    }
+    this.revokePreview();
+    this.photoFile.set(file);
+    this.photoPreview.set(file ? URL.createObjectURL(file) : this.existingPhotoUrl);
+  }
+
+  private revokePreview(): void {
+    const preview = this.photoPreview();
+    if (preview && preview.startsWith('blob:')) {
+      URL.revokeObjectURL(preview);
+    }
+  }
+
+  private existingPhotoUrl: string | null = null;
+
   private fill(recipe: RecipeDetails): void {
+    this.existingPhotoUrl = recipe.mainPhotoUrl;
+    this.photoPreview.set(recipe.mainPhotoUrl);
     this.form.patchValue({
       title: recipe.title,
       dishTypeId: recipe.dishTypeId,

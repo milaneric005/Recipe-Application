@@ -24,13 +24,30 @@
       }
 
       <h2>Ingredients</h2>
+      <div class="servings">
+        <span id="servings-label">Servings</span>
+        <button type="button" (click)="changeServings(-1)" [disabled]="servings() <= 1" aria-label="Fewer servings">−</button>
+        <input
+          #servingsInput
+          type="number"
+          min="1"
+          max="100"
+          [value]="servings()"
+          (change)="setServings(servingsInput)"
+          aria-labelledby="servings-label"
+        />
+        <button type="button" (click)="changeServings(1)" [disabled]="servings() >= 100" aria-label="More servings">+</button>
+        @if (isScaled()) {
+          <button type="button" class="reset" (click)="resetServings()">Reset to {{ r.servings }}</button>
+        }
+      </div>
       <ul class="ingredients">
         @for (line of r.ingredients; track $index) {
           <li>
             <span>{{ line.name }}</span>
             <span class="amount">
               @if (line.quantity !== null) {
-                {{ line.quantity }} {{ line.unit }}
+                {{ scaled(line.quantity) | number: '1.0-2' }} {{ line.unit }}
               } @else {
                 to taste
               }

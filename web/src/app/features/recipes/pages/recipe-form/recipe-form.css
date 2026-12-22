@@ -97,3 +97,60 @@ h2 {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px;
+  border: 2px dashed var(--line);
+  border-radius: 8px;
+}
+
+.dropzone.dragging {
+  border-color: var(--accent, #2e7d32);
+}
+
+.photo-preview {
+  width: 100%;
+  max-width: 320px;
+  max-height: 220px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.remove-photo {
+  width: auto;
+}
+
+.dropzone input[type='file'] {
+  border: none;
+  padding: 0;
+  width: auto;
+  font-size: 13px;
+}
+
+.dropzone input[type='file']::file-selector-button {
+  background-color: var(--tomato);
+  color: var(--card);
+  border: none;
+  padding: 9px 18px;
+  margin-right: 12px;
+  font-family: inherit;
+  font-size: 13px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.dropzone input[type='file']::file-selector-button:hover {
+  background-color: var(--ink);
+}
+
+.file-picker {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
