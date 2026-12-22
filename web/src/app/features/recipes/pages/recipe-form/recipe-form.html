@@ -35,7 +35,26 @@
           }
         </div>
       </div>
-
+      <label for="photo">Main photo (optional)</label>
+      <div
+        class="dropzone"
+        [class.dragging]="dragging()"
+        (dragover)="onDragOver($event)"
+        (dragleave)="dragging.set(false)"
+        (drop)="onDrop($event)"
+      >
+        @if (photoPreview(); as preview) {
+          <img class="photo-preview" [src]="preview" alt="Recipe photo preview" />
+        }
+        <p class="muted">Drag an image here or choose a file (JPEG, PNG, WebP or GIF, up to 5 MB).</p>
+        <input id="photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif" (change)="onPhotoPicked($event)" />
+        @if (photoFile()) {
+          <button type="button" class="remove-photo" (click)="removePickedPhoto()">Undo selection</button>
+        }
+      </div>
+      @if (photoError()) {
+        <p class="error">{{ photoError() }}</p>
+      }
       <label for="story">Recipe story (optional)</label>
       <textarea id="story" rows="4" maxlength="5000" formControlName="story"></textarea>
 
