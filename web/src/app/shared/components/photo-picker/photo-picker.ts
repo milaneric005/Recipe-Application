@@ -107,7 +107,7 @@ export class PhotoPicker implements OnDestroy {
       }
     }
 
-    this.error.set(message);
+    this.error.set(message); 
     if (accepted.length > 0) {
       this.files.update((files) => [...files, ...accepted]);
     }

@@ -31,6 +31,25 @@
       <p class="body">{{ comment().body }}</p>
     }
 
+    @if (comment().photos.length > 0) {
+      <ul class="photos" aria-label="Photos of the prepared dish">
+        @for (photo of comment().photos; track photo.id) {
+          <li>
+            <a [href]="photo.url" target="_blank" rel="noopener" title="Open full size">
+              <img [src]="photo.url" [alt]="'Dish photo by ' + comment().author" loading="lazy" />
+            </a>
+            @if (canReport()) {
+              @if (reportedPhotoIds().has(photo.id)) {
+                <span class="photo-reported">Reported ✓</span>
+              } @else {
+                <button type="button" class="photo-report" (click)="reportingPhoto.set(photo)">⚑ Report photo</button>
+              }
+            }
+          </li>
+        }
+      </ul>
+    }
+
     @if (!editing()) {
       <div class="actions">
         @if (canReply()) {
@@ -105,5 +124,15 @@
     [targetTitle]="'comment by ' + comment().author"
     (reported)="onReported()"
     (closed)="reporting.set(false)"
+  />
+}
+
+@if (reportingPhoto(); as photo) {
+  <app-report-dialog
+    targetType="PHOTO"
+    [targetId]="photo.id"
+    [targetTitle]="'photo by ' + comment().author"
+    (reported)="onPhotoReported(photo)"
+    (closed)="reportingPhoto.set(null)"
   />
 }
