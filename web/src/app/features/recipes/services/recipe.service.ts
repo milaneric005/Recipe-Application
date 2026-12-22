@@ -41,6 +41,12 @@ export class RecipeService {
     return this.http.put<RecipeDetails>(`${this.url}/${id}`, request);
   }
 
+  uploadPhoto(id: number, file: File): Observable<RecipeDetails> {
+    const body = new FormData();
+    body.append('file', file);
+    return this.http.post<RecipeDetails>(`${this.url}/${id}/photo`, body);
+  }
+
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`${this.url}/${id}`);
   }
