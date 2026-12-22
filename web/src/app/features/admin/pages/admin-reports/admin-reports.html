@@ -50,6 +50,11 @@
             <td>
               <span class="type">{{ typeLabel(report) }}</span>
               <div class="title">{{ report.targetTitle }}</div>
+              @if (report.photoUrl) {
+                <a [href]="report.photoUrl" target="_blank" rel="noopener" title="Open full size">
+                  <img class="thumb" [src]="report.photoUrl" [alt]="report.targetTitle" />
+                </a>
+              }
             </td>
             <td>{{ report.reporter }}</td>
             <td class="reason-cell">{{ report.reason }}</td>
@@ -78,6 +83,12 @@
                 <dl class="details">
                   <dt>Content</dt>
                   <dd>{{ typeLabel(report) }} #{{ report.targetId }} – {{ report.targetTitle }}</dd>
+                  @if (report.photoUrl) {
+                    <dt>Photo</dt>
+                    <dd>
+                      <img class="report-photo" [src]="report.photoUrl" [alt]="report.targetTitle" />
+                    </dd>
+                  }
                   <dt>Reported by</dt>
                   <dd>{{ report.reporter }}, {{ report.createdAt | date: 'dd.MM.yyyy. HH:mm' }}</dd>
                   <dt>Reason</dt>
