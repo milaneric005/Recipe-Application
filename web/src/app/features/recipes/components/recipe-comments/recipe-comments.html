@@ -11,7 +11,7 @@
   </div>
 
   @if (loggedIn()) {
-    <form class="new-comment" (ngSubmit)="post()">
+    <form class="new-comment" (submit)="$event.preventDefault(); post()">
       <textarea
         rows="3"
         [attr.maxlength]="maxLength"
