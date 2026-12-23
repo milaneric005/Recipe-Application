@@ -27,6 +27,7 @@ import java.util.List;
 public class ReportService {
 
     private static final List<ReportStatus> HANDLED = List.of(ReportStatus.ACCEPTED, ReportStatus.REJECTED);
+    private static final String DELETED_RECIPE = "Deleted recipe";
 
     private final ReportRepository reportRepository;
     private final RecipeRepository recipeRepository;
@@ -188,14 +189,19 @@ public class ReportService {
 
     private String targetTitle(Report report) {
         return switch (report.getTargetType()) {
-            case RECIPE -> report.getTargetRecipeId() == null
-                    ? "Deleted recipe"
-                    : recipeRepository.findById(report.getTargetRecipeId())
-                        .map(Recipe::getTitle)
-                        .orElse("Deleted recipe");
+            case RECIPE -> recipeTitle(report.getTargetRecipeId());
             case COMMENT -> "Comment #" + report.getTargetCommentId();
             case PHOTO -> "Photo #" + report.getTargetPhotoId();
         };
+    }
+
+    // a deleted recipe has no title anymore
+    private String recipeTitle(Long recipeId) {
+        if (recipeId == null) {
+            return DELETED_RECIPE;
+        }
+        Recipe recipe = recipeRepository.findById(recipeId).orElse(null);
+        return recipe != null ? recipe.getTitle() : DELETED_RECIPE;
     }
 
     private ReportResponse toResponse(Report report) {

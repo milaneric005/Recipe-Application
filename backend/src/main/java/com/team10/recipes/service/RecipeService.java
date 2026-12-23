@@ -27,10 +27,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
-import java.util.stream.Collectors;
 
 @Service
 public class RecipeService {
@@ -100,15 +100,19 @@ public class RecipeService {
         int safeSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
 
         List<Long> ids = repository.findPopularIds(safeSize, safePage * safeSize);
-        Map<Long, Recipe> recipesById = repository.findAllById(ids)
-                .stream()
-                .collect(Collectors.toMap(Recipe::getId, recipe -> recipe));
 
-        List<RecipeResponse> content = ids.stream()
-                .map(recipesById::get)
-                .filter(Objects::nonNull)
-                .map(RecipeResponse::from)
-                .toList();
+        Map<Long, Recipe> recipesById = new HashMap<>();
+        for (Recipe recipe : repository.findAllById(ids)) {
+            recipesById.put(recipe.getId(), recipe);
+        }
+
+        List<RecipeResponse> content = new ArrayList<>();
+        for (Long id : ids) {
+            Recipe recipe = recipesById.get(id);
+            if (recipe != null) {
+                content.add(RecipeResponse.from(recipe));
+            }
+        }
 
         long total = repository.countPopular();
         int totalPages = (int) Math.ceil((double) total / safeSize);
@@ -169,9 +173,10 @@ public class RecipeService {
 
     // total time is recalculated by the trg_recipe_total_time trigger
     private void applySteps(Recipe recipe, List<StepRequest> steps) {
-        Map<String, PreparationMethod> methodsByName = preparationMethodRepository.findAll()
-                .stream()
-                .collect(Collectors.toMap(PreparationMethod::getName, method -> method));
+        Map<String, PreparationMethod> methodsByName = new HashMap<>();
+        for (PreparationMethod method : preparationMethodRepository.findAll()) {
+            methodsByName.put(method.getName(), method);
+        }
 
         recipe.getSteps().clear();
         short stepNumber = 1;
