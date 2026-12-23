@@ -36,8 +36,9 @@ public class RecipeSearchService {
         this.entityManager = entityManager;
     }
 
+    // sort: "popular" (best rated in the last 30 days first), "newest" or "name"
     @Transactional(readOnly = true)
-    public PageResponse<RecipeResponse> search(RecipeSearchCriteria criteria, int page, int size) {
+    public PageResponse<RecipeResponse> search(RecipeSearchCriteria criteria, String sort, int page, int size) {
         int safePage = Math.max(page, 0);
         int safeSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
         validateTime(criteria.minTime(), criteria.maxTime());
@@ -45,12 +46,12 @@ public class RecipeSearchService {
         Map<String, Object> params = new HashMap<>();
         String where = buildWhere(criteria, params);
 
-        Query countQuery = entityManager.createNativeQuery("SELECT COUNT(*)" + where);
+        Query countQuery = entityManager.createNativeQuery("SELECT COUNT(*) FROM recipes r" + where);
         bind(countQuery, params);
         long total = ((Number) countQuery.getSingleResult()).longValue();
 
-        Query idQuery = entityManager.createNativeQuery("SELECT r.id" + where
-                + " ORDER BY r.title ASC, r.created_at DESC, r.id ASC LIMIT :limit OFFSET :offset");
+        Query idQuery = entityManager.createNativeQuery(idSelect(sort) + where
+                + orderBy(sort) + " LIMIT :limit OFFSET :offset");
         bind(idQuery, params);
         idQuery.setParameter("limit", safeSize);
         idQuery.setParameter("offset", (long) safePage * safeSize);
@@ -79,8 +80,25 @@ public class RecipeSearchService {
         return new PageResponse<>(content, safePage, safeSize, total, totalPages);
     }
 
+    private String idSelect(String sort) {
+        return "popular".equalsIgnoreCase(sort)
+                ? "SELECT r.id FROM recipes r LEFT JOIN popular_recipes_30d p ON p.recipe_id = r.id"
+                : "SELECT r.id FROM recipes r";
+    }
+
+    // recipes without ratings in the last 30 days come after the rated ones
+    private String orderBy(String sort) {
+        if ("popular".equalsIgnoreCase(sort)) {
+            return " ORDER BY p.avg_score DESC NULLS LAST, p.rating_count DESC NULLS LAST, r.created_at DESC, r.id DESC";
+        }
+        if ("newest".equalsIgnoreCase(sort)) {
+            return " ORDER BY r.created_at DESC, r.id DESC";
+        }
+        return " ORDER BY r.title ASC, r.created_at DESC, r.id ASC";
+    }
+
     private String buildWhere(RecipeSearchCriteria c, Map<String, Object> params) {
-        StringBuilder sql = new StringBuilder(" FROM recipes r WHERE r.is_removed = false");
+        StringBuilder sql = new StringBuilder(" WHERE r.is_removed = false");
 
         String term = c.query() == null ? "" : c.query().trim();
         if (!term.isEmpty()) {

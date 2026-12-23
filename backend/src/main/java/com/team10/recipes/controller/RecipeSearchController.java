@@ -23,8 +23,8 @@ public class RecipeSearchController {
     }
 
     // GET /api/recipes/search?q=pasta&dishTypeIds=1,2&dietTypeIds=3&mealTypeIds=1
-    //     &preparationTypes=BAKING&excludedAllergenIds=3&minTime=10&maxTime=120&page=0&size=12
-    // time is in minutes; every parameter is optional
+    //     &preparationTypes=BAKING&excludedAllergenIds=3&minTime=10&maxTime=120&sort=popular&page=0&size=12
+    // time is in minutes; sort is popular, newest or name; every parameter is optional
     @GetMapping
     public PageResponse<RecipeResponse> search(@RequestParam(defaultValue = "") String q,
                                                @RequestParam(required = false) List<Long> dishTypeIds,
@@ -34,10 +34,11 @@ public class RecipeSearchController {
                                                @RequestParam(required = false) List<Long> excludedAllergenIds,
                                                @RequestParam(required = false) Integer minTime,
                                                @RequestParam(required = false) Integer maxTime,
+                                               @RequestParam(defaultValue = "name") String sort,
                                                @RequestParam(defaultValue = "0") int page,
                                                @RequestParam(defaultValue = "12") int size) {
         RecipeSearchCriteria criteria = new RecipeSearchCriteria(q, dishTypeIds, dietTypeIds, mealTypeIds,
                 preparationTypes, excludedAllergenIds, minTime, maxTime);
-        return service.search(criteria, page, size);
+        return service.search(criteria, sort, page, size);
     }
 }
