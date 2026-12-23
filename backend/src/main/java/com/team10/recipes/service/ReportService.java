@@ -26,8 +26,8 @@ import java.util.List;
 @Service
 public class ReportService {
 
-    private static final List<ReportStatus> HANDLED = List.of(ReportStatus.ACCEPTED, ReportStatus.REJECTED);
     private static final String DELETED_RECIPE = "Deleted recipe";
+    private static final List<ReportStatus> HANDLED = List.of(ReportStatus.ACCEPTED, ReportStatus.REJECTED);
 
     private final ReportRepository reportRepository;
     private final RecipeRepository recipeRepository;
@@ -62,7 +62,9 @@ public class ReportService {
         report.setReason(request.reason().trim());
 
         Report saved = reportRepository.saveAndFlush(report);
-        return toResponse(reportRepository.findById(saved.getId()).orElseThrow());
+        Report created = reportRepository.findById(saved.getId()).orElseThrow();
+        notifyAdmins(created, reporter);
+        return toResponse(created);
     }
 
     @Transactional(readOnly = true)
@@ -195,13 +197,24 @@ public class ReportService {
         };
     }
 
-    // a deleted recipe has no title anymore
     private String recipeTitle(Long recipeId) {
         if (recipeId == null) {
             return DELETED_RECIPE;
         }
         Recipe recipe = recipeRepository.findById(recipeId).orElse(null);
-        return recipe != null ? recipe.getTitle() : DELETED_RECIPE;
+        if (recipe == null) {
+            return DELETED_RECIPE;
+        }
+        return recipe.getTitle();
+    }
+
+    private void notifyAdmins(Report report, User reporter) {
+        String message = "New report for \"" + targetTitle(report) + "\" from "
+                + reporter.getUsername() + ". Reason: " + report.getReason();
+        for (User admin : userRepository.findByRole(Role.ADMIN)) {
+            notificationService.notify(admin, NotificationType.REPORT_NEW, message,
+                    NotificationTargetType.REPORT, report.getId());
+        }
     }
 
     private ReportResponse toResponse(Report report) {
