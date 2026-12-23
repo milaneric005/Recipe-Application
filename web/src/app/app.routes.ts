@@ -11,6 +11,10 @@ export const routes: Routes = [
     loadComponent: () => import('./features/recipes/pages/home/home').then((m) => m.Home),
   },
   {
+    path: 'search',
+    loadComponent: () => import('./features/recipes/pages/search/search').then((m) => m.Search),
+  },
+  {
     path: 'recipes/new',
     canActivate: [authGuard],
     loadComponent: () =>

@@ -1,0 +1,189 @@
+<h1>Search recipes</h1>
+<p class="subtitle">Search by name and combine filters, e.g. sandwich + fasting + breakfast + under 30 minutes + no peanuts</p>
+
+<form class="search" role="search" [formGroup]="form" (ngSubmit)="submit()">
+  <div class="search-row">
+    <label class="visually-hidden" for="recipe-search">Recipe name</label>
+    <input
+      id="recipe-search"
+      type="search"
+      placeholder="Recipe name, e.g. soup"
+      maxlength="100"
+      autocomplete="off"
+      formControlName="query"
+    />
+    <button type="submit">Search</button>
+    <button
+      type="button"
+      class="secondary"
+      [attr.aria-expanded]="showFilters()"
+      (click)="showFilters.set(!showFilters())"
+    >
+      Filters{{ activeFilterCount() > 0 ? ' (' + activeFilterCount() + ')' : '' }}
+    </button>
+  </div>
+
+  @if (showFilters()) {
+    <div class="card filters">
+      @if (lookupError()) {
+        <p class="error" role="alert">Filters could not be loaded: {{ lookupError() }}</p>
+      }
+
+      @if (lookups(); as l) {
+        <fieldset>
+          <legend>Dish type</legend>
+          <div class="chips">
+            @for (option of l.dishTypes; track option.id) {
+              <button
+                type="button"
+                class="chip"
+                [class.selected]="isSelected('dishTypeIds', option.id)"
+                [attr.aria-pressed]="isSelected('dishTypeIds', option.id)"
+                (click)="toggle('dishTypeIds', option.id)"
+              >
+                {{ option.name }}
+              </button>
+            }
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Diet <small>(recipe has all chosen)</small></legend>
+          <div class="chips">
+            @for (option of l.dietTypes; track option.id) {
+              <button
+                type="button"
+                class="chip"
+                [class.selected]="isSelected('dietTypeIds', option.id)"
+                [attr.aria-pressed]="isSelected('dietTypeIds', option.id)"
+                (click)="toggle('dietTypeIds', option.id)"
+              >
+                {{ option.name }}
+              </button>
+            }
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Meal</legend>
+          <div class="chips">
+            @for (option of l.mealTypes; track option.id) {
+              <button
+                type="button"
+                class="chip"
+                [class.selected]="isSelected('mealTypeIds', option.id)"
+                [attr.aria-pressed]="isSelected('mealTypeIds', option.id)"
+                (click)="toggle('mealTypeIds', option.id)"
+              >
+                {{ option.name }}
+              </button>
+            }
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Preparation</legend>
+          <div class="chips">
+            @for (option of preparationTypes; track option.value) {
+              <button
+                type="button"
+                class="chip"
+                [class.selected]="isPreparationSelected(option.value)"
+                [attr.aria-pressed]="isPreparationSelected(option.value)"
+                (click)="togglePreparation(option.value)"
+              >
+                {{ option.label }}
+              </button>
+            }
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Without allergens</legend>
+          <div class="chips">
+            @for (option of l.allergens; track option.id) {
+              <button
+                type="button"
+                class="chip allergen"
+                [class.selected]="isSelected('excludedAllergenIds', option.id)"
+                [attr.aria-pressed]="isSelected('excludedAllergenIds', option.id)"
+                (click)="toggle('excludedAllergenIds', option.id)"
+              >
+                {{ isSelected('excludedAllergenIds', option.id) ? 'No ' : '' }}{{ option.name }}
+              </button>
+            }
+          </div>
+        </fieldset>
+      } @else if (!lookupError()) {
+        <p class="muted">Loading filters...</p>
+      }
+
+      <fieldset>
+        <legend>Preparation time</legend>
+        <div class="time-row">
+          <span>from</span>
+          <input type="number" min="0" step="1" aria-label="Minimum time" formControlName="minValue" />
+          <select aria-label="Minimum time unit" formControlName="minUnit">
+            <option value="min">minutes</option>
+            <option value="h">hours</option>
+          </select>
+          <span>to</span>
+          <input type="number" min="0" step="1" aria-label="Maximum time" formControlName="maxValue" />
+          <select aria-label="Maximum time unit" formControlName="maxUnit">
+            <option value="min">minutes</option>
+            <option value="h">hours</option>
+          </select>
+        </div>
+      </fieldset>
+
+      @if (formError()) {
+        <p class="error" role="alert">{{ formError() }}</p>
+      }
+
+      <div class="filter-actions">
+        <button type="submit">Apply filters</button>
+        <button type="button" class="link-btn" (click)="resetFilters()">Reset filters</button>
+      </div>
+    </div>
+  }
+</form>
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+} @else if (loading() && !result()) {
+  <p class="muted">Searching...</p>
+} @else {
+  <p class="summary" aria-live="polite">
+    @if (!hasSearch()) {
+      All recipes ({{ total() }})
+    } @else if (total() === 1) {
+      1 recipe found
+    } @else {
+      {{ total() }} recipes found
+    }
+    @if (applied().query) {
+      for <strong>"{{ applied().query }}"</strong>
+    }
+    @if (activeFilterCount() > 0) {
+      with {{ activeFilterCount() }} {{ activeFilterCount() === 1 ? 'filter' : 'filters' }}
+    }
+  </p>
+
+  <div class="recipe-list" [class.dimmed]="loading()">
+    @for (recipe of recipes(); track recipe.id) {
+      <app-recipe-card [recipe]="recipe" />
+    } @empty {
+      <p class="muted">No recipes match your search. Try fewer filters or a different word.</p>
+    }
+  </div>
+
+  @if (totalPages() > 1) {
+    <div class="pagination">
+      <button type="button" (click)="goToPage(page() - 1)" [disabled]="page() === 0 || loading()">Prev</button>
+      <span>Page {{ page() + 1 }} of {{ totalPages() }}</span>
+      <button type="button" (click)="goToPage(page() + 1)" [disabled]="page() + 1 >= totalPages() || loading()">
+        Next
+      </button>
+    </div>
+  }
+}

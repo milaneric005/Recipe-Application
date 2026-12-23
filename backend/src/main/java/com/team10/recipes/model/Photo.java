@@ -48,4 +48,35 @@ public class Photo {
     public Photo(Long uploadedBy, Long recipeId, boolean main) {
         this.uploadedBy = uploadedBy;
         this.recipeId = recipeId;
-        this.main
+        this.main = main;
+    }
+
+    public Long getId() { return id; }
+
+    public Long getUploadedBy() { return uploadedBy; }
+    public void setUploadedBy(Long uploadedBy) { this.uploadedBy = uploadedBy; }
+    public void setUploadedBy(User user) { this.uploadedBy = user.getId(); }
+
+    public String getUrl() { return url; }
+    public void setUrl(String url) { this.url = url; }
+
+    public Long getRecipeId() { return recipeId; }
+    public void setRecipeId(Long recipeId) { this.recipeId = recipeId; }
+
+    public Long getStepId() { return stepId; }
+    public void setStepId(Long stepId) { this.stepId = stepId; }
+
+    public Long getCommentId() { return commentId; }
+    public void setCommentId(Long commentId) { this.commentId = commentId; }
+
+    public boolean isMain() { return main; }
+    public void setMain(boolean main) { this.main = main; }
+
+    public short getSortOrder() { return sortOrder; }
+    public void setSortOrder(short sortOrder) { this.sortOrder = sortOrder; }
+
+    public boolean isRemoved() { return removed; }
+    public void setRemoved(boolean removed) { this.removed = removed; }
+
+    public OffsetDateTime getCreatedAt() { return createdAt; }
+}
