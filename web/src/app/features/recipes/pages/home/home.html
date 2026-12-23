@@ -6,23 +6,63 @@
     <button type="button" [class.active]="tab() === 'popular'" (click)="selectTab('popular')">Popular</button>
     <button type="button" [class.active]="tab() === 'newest'" (click)="selectTab('newest')">Newest</button>
   </div>
-  <form class="search-form" role="search" (submit)="$event.preventDefault(); onSearch(searchInput.value)">
+
+  <form class="search-form" role="search" (submit)="$event.preventDefault(); search()">
     <input
-      #searchInput
       type="search"
       class="search"
       placeholder="Search recipes by name..."
       aria-label="Search recipes by name"
       maxlength="100"
+      autocomplete="off"
+      [formControl]="searchControl"
     />
+    <button
+      type="button"
+      class="filters-toggle"
+      [class.open]="showFilters()"
+      [attr.aria-expanded]="showFilters()"
+      (click)="showFilters.set(!showFilters())"
+    >
+      Filters{{ filterCount() > 0 ? ' (' + filterCount() + ')' : '' }} {{ showFilters() ? '▴' : '▾' }}
+    </button>
   </form>
 </div>
 
-<div class="recipe-list">
+@if (showFilters()) {
+  <app-recipe-filters
+    class="dropdown"
+    [value]="criteria()"
+    (applied)="applyFilters($event)"
+    (closed)="showFilters.set(false)"
+  />
+}
+
+@if (searching()) {
+  <p class="summary" aria-live="polite">
+    {{ total() }} {{ total() === 1 ? 'recipe' : 'recipes' }} found
+    @if (criteria().query) {
+      for <strong>"{{ criteria().query }}"</strong>
+    }
+    @if (filterCount() > 0) {
+      with {{ filterCount() }} {{ filterCount() === 1 ? 'filter' : 'filters' }}
+    }
+    · sorted by {{ tab() === 'popular' ? 'popularity' : 'date' }}
+    <button type="button" class="link-btn" (click)="clearSearch()">Clear search</button>
+  </p>
+}
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+
+<div class="recipe-list" [class.dimmed]="loading()">
   @for (recipe of recipes(); track recipe.id) {
     <app-recipe-card [recipe]="recipe" />
   } @empty {
-    <p>No recipes found.</p>
+    @if (!loading()) {
+      <p>{{ searching() ? 'No recipes match your search. Try fewer filters or a different word.' : 'No recipes found.' }}</p>
+    }
   }
 </div>
 

@@ -29,12 +29,18 @@ export interface RecipeSearchCriteria {
   maxTime: number | null;
 }
 
+export type RecipeSort = 'popular' | 'newest' | 'name';
+
 @Injectable({ providedIn: 'root' })
 export class RecipeSearchService {
   private readonly http = inject(HttpClient);
 
-  search(criteria: RecipeSearchCriteria, page: number, size: number): Observable<Page<Recipe>> {
-    let params = new HttpParams().set('q', criteria.query).set('page', page).set('size', size);
+  search(criteria: RecipeSearchCriteria, sort: RecipeSort, page: number, size: number): Observable<Page<Recipe>> {
+    let params = new HttpParams()
+      .set('q', criteria.query)
+      .set('sort', sort)
+      .set('page', page)
+      .set('size', size);
     params = this.setList(params, 'dishTypeIds', criteria.dishTypeIds);
     params = this.setList(params, 'dietTypeIds', criteria.dietTypeIds);
     params = this.setList(params, 'mealTypeIds', criteria.mealTypeIds);
