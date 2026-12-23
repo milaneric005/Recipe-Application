@@ -6,11 +6,20 @@
     <button type="button" [class.active]="tab() === 'popular'" (click)="selectTab('popular')">Popular</button>
     <button type="button" [class.active]="tab() === 'newest'" (click)="selectTab('newest')">Newest</button>
   </div>
-  <input type="text" class="search" placeholder="Search recipes..." (input)="onSearch($event)" />
+  <form class="search-form" role="search" (submit)="$event.preventDefault(); onSearch(searchInput.value)">
+    <input
+      #searchInput
+      type="search"
+      class="search"
+      placeholder="Search recipes by name..."
+      aria-label="Search recipes by name"
+      maxlength="100"
+    />
+  </form>
 </div>
 
 <div class="recipe-list">
-  @for (recipe of filteredRecipes(); track recipe.id) {
+  @for (recipe of recipes(); track recipe.id) {
     <app-recipe-card [recipe]="recipe" />
   } @empty {
     <p>No recipes found.</p>

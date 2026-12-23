@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { RecipeCard } from '../../../../shared/components/recipe-card/recipe-card';
 import { Page } from '../../../../shared/models/page';
 import { Recipe } from '../../../../shared/models/recipe';
@@ -16,20 +17,16 @@ const PAGE_SIZE = 6;
 })
 export class Home {
   private readonly recipeService = inject(RecipeService);
+  private readonly router = inject(Router);
 
   readonly tab = signal<HomeTab>('popular');
   readonly page = signal(0);
-  readonly search = signal('');
   readonly loading = signal(false);
   private readonly result = signal<Page<Recipe> | null>(null);
 
   readonly totalPages = computed(() => Math.max(this.result()?.totalPages ?? 1, 1));
 
-  readonly filteredRecipes = computed(() => {
-    const recipes = this.result()?.content ?? [];
-    const term = this.search().trim().toLowerCase();
-    return recipes.filter((recipe) => recipe.title.toLowerCase().includes(term));
-  });
+  readonly recipes = computed(() => this.result()?.content ?? []);
 
   constructor() {
     this.load();
@@ -55,8 +52,12 @@ export class Home {
     }
   }
 
-  onSearch(event: Event) {
-    this.search.set((event.target as HTMLInputElement).value);
+  // the search runs on the server over all recipes, not only over the current page
+  onSearch(query: string) {
+    const term = query.trim();
+    if (term) {
+      this.router.navigate(['/search'], { queryParams: { q: term } });
+    }
   }
 
   private load() {
