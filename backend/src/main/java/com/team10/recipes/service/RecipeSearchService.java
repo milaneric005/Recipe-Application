@@ -14,13 +14,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 // basic (by name) and advanced (filters) recipe search - 6
 @Service
@@ -37,8 +36,9 @@ public class RecipeSearchService {
         this.entityManager = entityManager;
     }
 
+    // sort: "popular" (best rated in the last 30 days first), "newest" or "name"
     @Transactional(readOnly = true)
-    public PageResponse<RecipeResponse> search(RecipeSearchCriteria criteria, int page, int size) {
+    public PageResponse<RecipeResponse> search(RecipeSearchCriteria criteria, String sort, int page, int size) {
         int safePage = Math.max(page, 0);
         int safeSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
         validateTime(criteria.minTime(), criteria.maxTime());
@@ -46,36 +46,59 @@ public class RecipeSearchService {
         Map<String, Object> params = new HashMap<>();
         String where = buildWhere(criteria, params);
 
-        Query countQuery = entityManager.createNativeQuery("SELECT COUNT(*)" + where);
+        Query countQuery = entityManager.createNativeQuery("SELECT COUNT(*) FROM recipes r" + where);
         bind(countQuery, params);
         long total = ((Number) countQuery.getSingleResult()).longValue();
 
-        Query idQuery = entityManager.createNativeQuery("SELECT r.id" + where
-                + " ORDER BY r.title ASC, r.created_at DESC, r.id ASC LIMIT :limit OFFSET :offset");
+        Query idQuery = entityManager.createNativeQuery(idSelect(sort) + where
+                + orderBy(sort) + " LIMIT :limit OFFSET :offset");
         bind(idQuery, params);
         idQuery.setParameter("limit", safeSize);
         idQuery.setParameter("offset", (long) safePage * safeSize);
 
-        List<Long> ids = ((List<?>) idQuery.getResultList()).stream()
-                .map(id -> ((Number) id).longValue())
-                .toList();
+        List<Long> ids = new ArrayList<>();
+        for (Object id : idQuery.getResultList()) {
+            ids.add(((Number) id).longValue());
+        }
 
         // load the recipes and keep the order from the search query
-        Map<Long, Recipe> byId = ids.isEmpty()
-                ? Map.of()
-                : repository.findByIdIn(ids).stream().collect(Collectors.toMap(Recipe::getId, Function.identity()));
-        List<RecipeResponse> content = ids.stream()
-                .map(byId::get)
-                .filter(recipe -> recipe != null)
-                .map(RecipeResponse::from)
-                .toList();
+        Map<Long, Recipe> byId = new HashMap<>();
+        if (!ids.isEmpty()) {
+            for (Recipe recipe : repository.findByIdIn(ids)) {
+                byId.put(recipe.getId(), recipe);
+            }
+        }
+        List<RecipeResponse> content = new ArrayList<>();
+        for (Long id : ids) {
+            Recipe recipe = byId.get(id);
+            if (recipe != null) {
+                content.add(RecipeResponse.from(recipe));
+            }
+        }
 
         int totalPages = (int) Math.ceil((double) total / safeSize);
         return new PageResponse<>(content, safePage, safeSize, total, totalPages);
     }
 
+    private String idSelect(String sort) {
+        return "popular".equalsIgnoreCase(sort)
+                ? "SELECT r.id FROM recipes r LEFT JOIN popular_recipes_30d p ON p.recipe_id = r.id"
+                : "SELECT r.id FROM recipes r";
+    }
+
+    // recipes without ratings in the last 30 days come after the rated ones
+    private String orderBy(String sort) {
+        if ("popular".equalsIgnoreCase(sort)) {
+            return " ORDER BY p.avg_score DESC NULLS LAST, p.rating_count DESC NULLS LAST, r.created_at DESC, r.id DESC";
+        }
+        if ("newest".equalsIgnoreCase(sort)) {
+            return " ORDER BY r.created_at DESC, r.id DESC";
+        }
+        return " ORDER BY r.title ASC, r.created_at DESC, r.id ASC";
+    }
+
     private String buildWhere(RecipeSearchCriteria c, Map<String, Object> params) {
-        StringBuilder sql = new StringBuilder(" FROM recipes r WHERE r.is_removed = false");
+        StringBuilder sql = new StringBuilder(" WHERE r.is_removed = false");
 
         String term = c.query() == null ? "" : c.query().trim();
         if (!term.isEmpty()) {
@@ -109,9 +132,13 @@ public class RecipeSearchService {
 
         // preparation type: at least one step uses one of the chosen types
         if (hasValues(c.preparationTypes())) {
+            List<String> names = new ArrayList<>();
+            for (PreparationType type : c.preparationTypes()) {
+                names.add(type.getDatabaseName());
+            }
             sql.append(" AND EXISTS (SELECT 1 FROM recipe_steps s JOIN preparation_types pt ON pt.id = s.preparation_type_id")
                .append(" WHERE s.recipe_id = r.id AND pt.name IN (:preparationNames))");
-            params.put("preparationNames", c.preparationTypes().stream().map(PreparationType::getDatabaseName).toList());
+            params.put("preparationNames", names);
         }
 
         // allergens: only recipes that do NOT contain any of the chosen allergens

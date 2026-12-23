@@ -1,0 +1,107 @@
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+fieldset {
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+
+legend {
+  margin-bottom: 6px;
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+legend small {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+.chip:hover {
+  background: transparent;
+  border-color: var(--tomato);
+  color: var(--tomato);
+}
+
+.chip.selected {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--card);
+}
+
+.chip.allergen.selected {
+  background: var(--tomato);
+  border-color: var(--tomato);
+}
+
+.time-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.time-row input {
+  width: 80px;
+}
+
+.time-row span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.link-btn {
+  background: transparent;
+  color: var(--muted);
+  padding: 0;
+}
+
+.link-btn:hover {
+  background: transparent;
+  color: var(--tomato);
+}
+
+.close {
+  margin-left: auto;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.error {
+  color: var(--tomato);
+  margin: 0;
+}

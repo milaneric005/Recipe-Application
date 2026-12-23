@@ -13,7 +13,7 @@
     </header>
 
     @if (editing()) {
-      <form class="comment-form" (ngSubmit)="saveEdit()">
+      <form class="comment-form" (submit)="$event.preventDefault(); saveEdit()">
         <textarea
           rows="3"
           [attr.maxlength]="maxLength"
@@ -70,7 +70,7 @@
     }
 
     @if (replying()) {
-      <form class="comment-form" (ngSubmit)="sendReply()">
+      <form class="comment-form" (submit)="$event.preventDefault(); sendReply()">
         <textarea
           rows="3"
           [attr.maxlength]="maxLength"

@@ -54,11 +54,13 @@ public class CommentService {
         List<Comment> comments = commentRepository.findByRecipeIdOrderByCreatedAtAsc(recipeId);
 
         Map<Long, List<Comment>> byParent = new HashMap<>();
+        List<Long> commentIds = new ArrayList<>();
         for (Comment comment : comments) {
             byParent.computeIfAbsent(comment.getParentId(), key -> new ArrayList<>()).add(comment);
+            commentIds.add(comment.getId());
         }
 
-        Map<Long, List<PhotoResponse>> photosByComment = photosFor(comments.stream().map(Comment::getId).toList());
+        Map<Long, List<PhotoResponse>> photosByComment = photosFor(commentIds);
 
         List<CommentResponse> roots = build(null, byParent, photosByComment);
         if ("newest".equalsIgnoreCase(sort)) {

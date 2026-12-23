@@ -26,6 +26,7 @@ import java.util.List;
 @Service
 public class ReportService {
 
+    private static final String DELETED_RECIPE = "Deleted recipe";
     private static final List<ReportStatus> HANDLED = List.of(ReportStatus.ACCEPTED, ReportStatus.REJECTED);
 
     private final ReportRepository reportRepository;
@@ -61,7 +62,9 @@ public class ReportService {
         report.setReason(request.reason().trim());
 
         Report saved = reportRepository.saveAndFlush(report);
-        return toResponse(reportRepository.findById(saved.getId()).orElseThrow());
+        Report created = reportRepository.findById(saved.getId()).orElseThrow();
+        notifyAdmins(created, reporter);
+        return toResponse(created);
     }
 
     @Transactional(readOnly = true)
@@ -188,14 +191,30 @@ public class ReportService {
 
     private String targetTitle(Report report) {
         return switch (report.getTargetType()) {
-            case RECIPE -> report.getTargetRecipeId() == null
-                    ? "Deleted recipe"
-                    : recipeRepository.findById(report.getTargetRecipeId())
-                        .map(Recipe::getTitle)
-                        .orElse("Deleted recipe");
+            case RECIPE -> recipeTitle(report.getTargetRecipeId());
             case COMMENT -> "Comment #" + report.getTargetCommentId();
             case PHOTO -> "Photo #" + report.getTargetPhotoId();
         };
+    }
+
+    private String recipeTitle(Long recipeId) {
+        if (recipeId == null) {
+            return DELETED_RECIPE;
+        }
+        Recipe recipe = recipeRepository.findById(recipeId).orElse(null);
+        if (recipe == null) {
+            return DELETED_RECIPE;
+        }
+        return recipe.getTitle();
+    }
+
+    private void notifyAdmins(Report report, User reporter) {
+        String message = "New report for \"" + targetTitle(report) + "\" from "
+                + reporter.getUsername() + ". Reason: " + report.getReason();
+        for (User admin : userRepository.findByRole(Role.ADMIN)) {
+            notificationService.notify(admin, NotificationType.REPORT_NEW, message,
+                    NotificationTargetType.REPORT, report.getId());
+        }
     }
 
     private ReportResponse toResponse(Report report) {
