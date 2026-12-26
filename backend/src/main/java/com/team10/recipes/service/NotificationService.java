@@ -15,7 +15,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.server.ResponseStatusException;
-import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.util.List;
 
@@ -24,13 +23,13 @@ public class NotificationService {
 
     private final NotificationRepository notificationRepository;
     private final UserRepository userRepository;
-    private final NotificationStreamService streamService;
+    private final NotificationWebSocketHandler webSocketHandler;
 
     public NotificationService(NotificationRepository notificationRepository, UserRepository userRepository,
-                               NotificationStreamService streamService) {
+                               NotificationWebSocketHandler webSocketHandler) {
         this.notificationRepository = notificationRepository;
         this.userRepository = userRepository;
-        this.streamService = streamService;
+        this.webSocketHandler = webSocketHandler;
     }
 
     @Transactional
@@ -82,23 +81,17 @@ public class NotificationService {
         return unreadCount;
     }
 
-    @Transactional(readOnly = true)
-    public SseEmitter subscribe(String username) {
-        User user = findUser(username);
-        return streamService.subscribe(user.getId(), notificationRepository.countByUser_IdAndReadFalse(user.getId()));
-    }
-
     private void pushNotification(Long userId, Notification notification) {
-        if (!streamService.isConnected(userId)) {
+        if (!webSocketHandler.isConnected(userId)) {
             return;
         }
         long unreadCount = notificationRepository.countByUser_IdAndReadFalse(userId);
-        streamService.send(userId, NotificationStreamService.NOTIFICATION_EVENT,
+        webSocketHandler.send(userId, NotificationWebSocketHandler.NOTIFICATION_EVENT,
                 NotificationEvent.of(notification, unreadCount));
     }
 
     private void pushUnreadCount(Long userId, long unreadCount) {
-        streamService.send(userId, NotificationStreamService.UNREAD_COUNT_EVENT, new UnreadCountResponse(unreadCount));
+        webSocketHandler.send(userId, NotificationWebSocketHandler.UNREAD_COUNT_EVENT, new UnreadCountResponse(unreadCount));
     }
 
     private void afterCommit(Runnable action) {

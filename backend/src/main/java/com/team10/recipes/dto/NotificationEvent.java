@@ -3,6 +3,7 @@ package com.team10.recipes.dto;
 import com.team10.recipes.model.Notification;
 
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 
 public record NotificationEvent(NotificationResponse notification, long unreadCount) {
 
@@ -16,7 +17,7 @@ public record NotificationEvent(NotificationResponse notification, long unreadCo
                     response.targetType(),
                     response.targetId(),
                     response.read(),
-                    OffsetDateTime.now()
+                    OffsetDateTime.now(ZoneOffset.UTC)
             );
         }
         return new NotificationEvent(response, unreadCount);

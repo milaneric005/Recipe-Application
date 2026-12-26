@@ -2,10 +2,10 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { Observable, Subject, tap } from 'rxjs';
 import { AuthService } from '../../../services/auth.service';
-import { API_URL } from '../../../shared/api';
+import { API_URL, WS_URL } from '../../../shared/api';
 import {
   AppNotification,
-  NotificationEvent,
+  NotificationMessage,
   UnreadCount,
 } from '../../../shared/models/notification';
 
@@ -16,8 +16,8 @@ export class NotificationService {
   private readonly auth = inject(AuthService);
   private readonly retryDelayMs = 5000;
 
-  private source: EventSource | null = null;
-  private sourceToken: string | null = null;
+  private socket: WebSocket | null = null;
+  private socketToken: string | null = null;
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly incoming = new Subject<AppNotification>();
 
@@ -63,24 +63,15 @@ export class NotificationService {
 
   connect(): void {
     const token = this.auth.getToken();
-    if (!token || (this.source && this.sourceToken === token)) {
+    if (!token || (this.socket && this.socketToken === token)) {
       return;
     }
     this.disconnect();
-    const source = new EventSource(`${this.url}/stream?token=${encodeURIComponent(token)}`);
-    source.addEventListener('notification', (event) => {
-      const data = JSON.parse((event as MessageEvent<string>).data) as NotificationEvent;
-      this.unreadCount.set(data.unreadCount);
-      this.incoming.next(data.notification);
-    });
-    source.addEventListener('unread-count', (event) => {
-      const data = JSON.parse((event as MessageEvent<string>).data) as UnreadCount;
-      this.unreadCount.set(data.count);
-    });
-    source.onerror = () => {
-      if (source.readyState !== EventSource.CLOSED) {
-        return;
-      }
+    const socket = new WebSocket(`${WS_URL}/notifications?token=${encodeURIComponent(token)}`);
+    socket.onmessage = (event: MessageEvent<string>) => {
+      this.handleMessage(JSON.parse(event.data) as NotificationMessage);
+    };
+    socket.onclose = () => {
       this.disconnect();
       this.refreshUnreadCount();
       this.retryTimer = setTimeout(() => {
@@ -90,8 +81,8 @@ export class NotificationService {
         }
       }, this.retryDelayMs);
     };
-    this.source = source;
-    this.sourceToken = token;
+    this.socket = socket;
+    this.socketToken = token;
   }
 
   disconnect(): void {
@@ -99,8 +90,24 @@ export class NotificationService {
       clearTimeout(this.retryTimer);
       this.retryTimer = null;
     }
-    this.source?.close();
-    this.source = null;
-    this.sourceToken = null;
+    if (this.socket) {
+      this.socket.onmessage = null;
+      this.socket.onclose = null;
+      this.socket.close();
+    }
+    this.socket = null;
+    this.socketToken = null;
+  }
+
+  private handleMessage(message: NotificationMessage): void {
+    switch (message.type) {
+      case 'notification':
+        this.unreadCount.set(message.data.unreadCount);
+        this.incoming.next(message.data.notification);
+        break;
+      case 'unread-count':
+        this.unreadCount.set(message.data.count);
+        break;
+    }
   }
 }
