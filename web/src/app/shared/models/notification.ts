@@ -28,3 +28,6 @@ export interface NotificationEvent {
   notification: AppNotification;
   unreadCount: number;
 }
+
+export type NotificationMessage =
+  { type: 'notification'; data: NotificationEvent } | { type: 'unread-count'; data: UnreadCount };
