@@ -52,6 +52,12 @@ export class RecipeForm implements OnDestroy {
       validators: [Validators.required, Validators.min(1), Validators.max(100)],
     }),
     story: new FormControl('', { nonNullable: true, validators: Validators.maxLength(5000) }),
+    originCountry: new FormControl('', {
+      nonNullable: true,
+      validators: Validators.maxLength(100),
+    }),
+    originRegion: new FormControl('', { nonNullable: true, validators: Validators.maxLength(100) }),
+    originCity: new FormControl('', { nonNullable: true, validators: Validators.maxLength(100) }),
     ingredients: new FormArray<IngredientGroup>([createIngredientGroup()]),
     steps: new FormArray<StepGroup>([]),
   });
@@ -140,6 +146,9 @@ export class RecipeForm implements OnDestroy {
         preparationType: s.preparationType,
         durationMinutes: s.durationMinutes,
       })),
+      originCountry: v.originCountry.trim(),
+      originRegion: v.originRegion.trim(),
+      originCity: v.originCity.trim(),
     };
 
     this.saving.set(true);
@@ -207,6 +216,9 @@ export class RecipeForm implements OnDestroy {
       dishTypeId: recipe.dishTypeId,
       servings: recipe.servings,
       story: recipe.story ?? '',
+      originCountry: recipe.originCountry ?? '',
+      originRegion: recipe.originRegion ?? '',
+      originCity: recipe.originCity ?? '',
     });
     this.form.controls.ingredients.clear();
     recipe.ingredients.forEach((line) => this.form.controls.ingredients.push(createIngredientGroup(line)));
