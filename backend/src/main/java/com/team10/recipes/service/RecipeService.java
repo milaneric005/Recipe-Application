@@ -1,14 +1,17 @@
 package com.team10.recipes.service;
 
+import com.team10.recipes.dto.GeoLocation;
 import com.team10.recipes.dto.PageResponse;
 import com.team10.recipes.dto.RecipeDetailsResponse;
 import com.team10.recipes.dto.RecipeRequest;
 import com.team10.recipes.dto.RecipeResponse;
 import com.team10.recipes.dto.StepRequest;
+import com.team10.recipes.exception.GeocodingUnavailableException;
 import com.team10.recipes.model.Ingredient;
 import com.team10.recipes.model.PreparationMethod;
 import com.team10.recipes.model.Recipe;
 import com.team10.recipes.model.RecipeIngredient;
+import com.team10.recipes.model.RecipeOrigin;
 import com.team10.recipes.model.Step;
 import com.team10.recipes.model.Unit;
 import com.team10.recipes.model.User;
@@ -19,6 +22,8 @@ import com.team10.recipes.repository.RecipeRepository;
 import com.team10.recipes.repository.UnitRepository;
 import com.team10.recipes.repository.UserRepository;
 import jakarta.persistence.EntityManager;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -35,6 +40,7 @@ import java.util.Map;
 @Service
 public class RecipeService {
 
+    private static final Logger log = LoggerFactory.getLogger(RecipeService.class);
     private static final int MAX_PAGE_SIZE = 50;
 
     private final RecipeRepository repository;
@@ -44,6 +50,7 @@ public class RecipeService {
     private final UnitRepository unitRepository;
     private final PreparationMethodRepository preparationMethodRepository;
     private final EntityManager entityManager;
+    private final GeocodingService geocodingService;
 
     public RecipeService(RecipeRepository repository,
                          UserRepository userRepository,
@@ -51,7 +58,8 @@ public class RecipeService {
                          IngredientRepository ingredientRepository,
                          UnitRepository unitRepository,
                          PreparationMethodRepository preparationMethodRepository,
-                         EntityManager entityManager) {
+                         EntityManager entityManager,
+                         GeocodingService geocodingService) {
         this.repository = repository;
         this.userRepository = userRepository;
         this.dishTypeRepository = dishTypeRepository;
@@ -59,6 +67,7 @@ public class RecipeService {
         this.unitRepository = unitRepository;
         this.preparationMethodRepository = preparationMethodRepository;
         this.entityManager = entityManager;
+        this.geocodingService = geocodingService;
     }
 
     @Transactional(readOnly = true)
@@ -168,6 +177,32 @@ public class RecipeService {
             Unit unit = line.unitId() == null ? null : unitRepository.findById(line.unitId())
                     .orElseThrow(() -> badRequest("Unit not found"));
             recipe.getIngredients().add(new RecipeIngredient(recipe, ingredient, line.quantity(), unit, position++));
+        }
+
+        applyOrigin(recipe, request);
+    }
+
+    private void applyOrigin(Recipe recipe, RecipeRequest request) {
+        if (request.originCountry() == null && request.originRegion() == null && request.originCity() == null) {
+            return;
+        }
+        RecipeOrigin origin = new RecipeOrigin(request.originCountry(), request.originRegion(), request.originCity());
+        if (origin.equals(recipe.getOrigin()) && recipe.getOriginLatitude() != null) {
+            return;
+        }
+        GeoLocation location = origin.text() == null ? null : findOriginLocation(origin.text());
+        recipe.setOrigin(origin);
+        recipe.setOriginLatitude(location == null ? null : location.latitude());
+        recipe.setOriginLongitude(location == null ? null : location.longitude());
+    }
+
+    private GeoLocation findOriginLocation(String place) {
+        try {
+            return geocodingService.find(place)
+                    .orElseThrow(() -> badRequest("Origin location was not found"));
+        } catch (GeocodingUnavailableException e) {
+            log.warn("Recipe origin is saved without coordinates: {}", e.getMessage());
+            return null;
         }
     }
 

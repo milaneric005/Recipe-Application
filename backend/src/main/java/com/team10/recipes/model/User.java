@@ -33,6 +33,12 @@ public class User {
     @Column(name = "region_name")
     private String region;
 
+    @Column(name = "region_lat")
+    private Double regionLatitude;
+
+    @Column(name = "region_lng")
+    private Double regionLongitude;
+
     @Column(columnDefinition = "text")
     private String bio;
 
@@ -65,6 +71,12 @@ public class User {
 
     public String getRegion() { return region; }
     public void setRegion(String region) { this.region = region; }
+
+    public Double getRegionLatitude() { return regionLatitude; }
+    public void setRegionLatitude(Double regionLatitude) { this.regionLatitude = regionLatitude; }
+
+    public Double getRegionLongitude() { return regionLongitude; }
+    public void setRegionLongitude(Double regionLongitude) { this.regionLongitude = regionLongitude; }
 
     public String getBio() { return bio; }
     public void setBio(String bio) { this.bio = bio; }
