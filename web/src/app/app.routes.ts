@@ -27,6 +27,11 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/recipes/pages/recipe-details/recipe-details').then((m) => m.RecipeDetails),
   },
+  {
+    path: 'map',
+    loadComponent: () =>
+      import('./features/map/pages/recipe-map/recipe-map').then((m) => m.RecipeMap),
+  },
   { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },
   { path: 'profile/:username', component: ProfileComponent, canActivate: [authGuard] },

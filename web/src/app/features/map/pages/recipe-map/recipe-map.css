@@ -1,0 +1,169 @@
+.subtitle {
+  color: var(--muted);
+  margin-top: -8px;
+  margin-bottom: 20px;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.tabs {
+  display: flex;
+  gap: 8px;
+}
+
+.tabs button {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--ink);
+}
+
+.tabs button.active {
+  background: var(--tomato);
+  border-color: var(--tomato);
+  color: var(--card);
+}
+
+.tabs button:hover {
+  background: var(--ink);
+  color: var(--card);
+}
+
+.summary {
+  margin: 0 0 16px;
+  color: var(--muted);
+}
+
+.error {
+  color: var(--tomato);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+
+.layout.with-panel {
+  grid-template-columns: minmax(0, 1fr) 320px;
+}
+
+.map {
+  z-index: 0;
+  height: 70vh;
+  min-height: 400px;
+  border: 1px solid var(--line);
+  font-family: inherit;
+}
+
+.panel {
+  height: 70vh;
+  min-height: 400px;
+  overflow-y: auto;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.panel-header h2 {
+  margin-bottom: 4px;
+  overflow-wrap: anywhere;
+  outline: none;
+}
+
+.close {
+  background: transparent;
+  color: var(--muted);
+  padding: 4px 8px;
+}
+
+.close:hover {
+  background: transparent;
+  color: var(--tomato);
+}
+
+.recipes {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.place {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+:host ::ng-deep .recipe-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--tomato);
+  border: 2px solid var(--card);
+  color: var(--card);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+:host ::ng-deep .recipe-marker::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  border: 8px solid transparent;
+  border-top-color: var(--tomato);
+  border-bottom: none;
+}
+
+:host ::ng-deep .recipe-marker:hover,
+:host ::ng-deep .recipe-marker.selected {
+  background: var(--ink);
+}
+
+:host ::ng-deep .recipe-marker:hover::after,
+:host ::ng-deep .recipe-marker.selected::after {
+  border-top-color: var(--ink);
+}
+
+:host ::ng-deep .recipe-marker:focus-visible {
+  outline: 3px solid var(--ink);
+}
+
+@media (max-width: 600px) {
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .tabs button {
+    flex: 1;
+  }
+
+  .layout.with-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .map {
+    height: 55vh;
+    min-height: 320px;
+  }
+
+  .panel {
+    height: auto;
+    min-height: 0;
+    overflow-y: visible;
+  }
+}

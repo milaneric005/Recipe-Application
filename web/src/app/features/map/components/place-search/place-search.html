@@ -1,0 +1,45 @@
+<form class="place-search" role="search" (submit)="$event.preventDefault(); submit()">
+  <div class="field">
+    <input
+      type="text"
+      role="combobox"
+      placeholder="Go to a country or region..."
+      aria-label="Go to a country or region"
+      aria-autocomplete="list"
+      autocomplete="off"
+      maxlength="200"
+      [attr.aria-expanded]="suggestions().length > 0"
+      [attr.aria-controls]="suggestions().length > 0 ? 'place-suggestions' : null"
+      [attr.aria-activedescendant]="activeIndex() >= 0 ? 'place-suggestion-' + activeIndex() : null"
+      [formControl]="searchControl"
+      (input)="onInput()"
+      (keydown.arrowDown)="moveActive($event, 1)"
+      (keydown.arrowUp)="moveActive($event, -1)"
+      (keydown.escape)="closeSuggestions()"
+      (blur)="closeSuggestions()"
+    />
+    @if (suggestions().length > 0) {
+      <ul id="place-suggestions" class="suggestions" role="listbox" aria-label="Places">
+        @for (place of suggestions(); track place; let i = $index) {
+          <li
+            role="option"
+            tabindex="-1"
+            [id]="'place-suggestion-' + i"
+            [class.active]="activeIndex() === i"
+            [attr.aria-selected]="activeIndex() === i"
+            (mousedown)="$event.preventDefault()"
+            (click)="choose(place)"
+            (keydown.enter)="choose(place)"
+          >
+            {{ place }}
+          </li>
+        }
+      </ul>
+    }
+  </div>
+  <button type="submit" [disabled]="searching()">{{ searching() ? 'Searching...' : 'Go' }}</button>
+</form>
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+<p class="found" aria-live="polite">{{ foundName() ? 'Showing ' + foundName() : '' }}</p>

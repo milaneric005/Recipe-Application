@@ -1,0 +1,67 @@
+.place-search {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.field {
+  position: relative;
+  width: 320px;
+}
+
+.field input {
+  width: 100%;
+}
+
+.suggestions {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+
+.suggestions li {
+  padding: 8px 12px;
+  font-size: 14px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.suggestions li:hover,
+.suggestions li.active {
+  background: var(--ink);
+  color: var(--card);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.error {
+  margin: 8px 0 0;
+  color: var(--tomato);
+}
+
+.found {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.found:empty {
+  margin: 0;
+}
+
+@media (max-width: 600px) {
+  .field {
+    flex: 1;
+    width: auto;
+  }
+}
