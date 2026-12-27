@@ -1,0 +1,66 @@
+<h1>Recipe map</h1>
+<p class="subtitle">Discover recipes by the place they come from</p>
+
+<div class="toolbar">
+  <div class="tabs" role="group" aria-label="Show recipes by">
+    @for (option of modes; track option.key) {
+      <button
+        type="button"
+        [class.active]="mode() === option.key"
+        [attr.aria-pressed]="mode() === option.key"
+        (click)="selectMode(option.key)"
+      >
+        {{ option.label }}
+      </button>
+    }
+  </div>
+  <app-place-search class="search" (located)="showLocation($event)" />
+</div>
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+} @else {
+  <p class="summary" aria-live="polite">
+    @if (loading()) {
+      Loading...
+    } @else if (recipeCount() === 0) {
+      {{
+        mode() === 'ORIGIN'
+          ? 'No recipes with a known origin yet.'
+          : 'No recipes with a known author region yet.'
+      }}
+    } @else {
+      {{ recipeCount() }} {{ recipeCount() === 1 ? 'recipe' : 'recipes' }} on the map. Choose a
+      marker to see the recipes.
+    }
+  </p>
+}
+
+<div class="layout" [class.with-panel]="selected() !== null">
+  <div #mapElement class="map" role="region" aria-label="Recipe map"></div>
+
+  @if (selected(); as group) {
+    <aside class="panel" aria-labelledby="panel-title">
+      <div class="panel-header">
+        <h2 #panelTitle id="panel-title" tabindex="-1">{{ group.name }}</h2>
+        <button type="button" class="close" aria-label="Close panel" (click)="closePanel()">
+          ✕
+        </button>
+      </div>
+      <p class="summary">
+        {{ group.recipes.length }} {{ group.recipes.length === 1 ? 'recipe' : 'recipes' }}
+      </p>
+      <ul class="recipes">
+        @for (item of group.recipes; track item.recipe.id) {
+          <li>
+            <app-recipe-card [recipe]="item.recipe" />
+            <p class="place">Origin: {{ item.origin ?? 'not specified' }}</p>
+            @if (mode() === 'AUTHOR') {
+              <p class="place">Author region: {{ item.authorRegion }}</p>
+            }
+          </li>
+        }
+      </ul>
+    </aside>
+  }
+</div>
