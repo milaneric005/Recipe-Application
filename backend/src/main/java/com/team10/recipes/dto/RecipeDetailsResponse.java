@@ -2,6 +2,7 @@ package com.team10.recipes.dto;
 
 import com.team10.recipes.model.Recipe;
 import com.team10.recipes.model.RecipeIngredient;
+import com.team10.recipes.model.RecipeOrigin;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -20,7 +21,10 @@ public record RecipeDetailsResponse(
         String mainPhotoUrl,
         LocalDateTime createdAt,
         List<IngredientLine> ingredients,
-        List<StepResponse> steps
+        List<StepResponse> steps,
+        String originCountry,
+        String originRegion,
+        String originCity
 ) {
     public record IngredientLine(
             Long ingredientId,
@@ -41,6 +45,7 @@ public record RecipeDetailsResponse(
     }
 
     public static RecipeDetailsResponse from(Recipe recipe) {
+        RecipeOrigin origin = recipe.getOrigin();
         return new RecipeDetailsResponse(
                 recipe.getId(),
                 recipe.getTitle(),
@@ -54,7 +59,10 @@ public record RecipeDetailsResponse(
                 recipe.getMainPhotoUrl(),
                 recipe.getCreatedAt(),
                 recipe.getIngredients().stream().map(IngredientLine::from).toList(),
-                recipe.getSteps().stream().map(StepResponse::from).toList()
+                recipe.getSteps().stream().map(StepResponse::from).toList(),
+                origin.country(),
+                origin.region(),
+                origin.city()
 
         );
     }

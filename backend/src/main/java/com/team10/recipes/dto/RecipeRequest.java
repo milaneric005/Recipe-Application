@@ -19,7 +19,10 @@ public record RecipeRequest(
         @Size(max = 5000) String story,
         @NotEmpty @Valid List<Line> ingredients,
         // order of the list = order of the steps; null leaves the existing steps unchanged
-        @Size(max = 100) @Valid List<StepRequest> steps
+        @Size(max = 100) @Valid List<StepRequest> steps,
+        @Size(max = 100) String originCountry,
+        @Size(max = 100) String originRegion,
+        @Size(max = 100) String originCity
 ) {
     // quantity == null means "to taste"; a quantity needs a unit (DB check).
     public record Line(
