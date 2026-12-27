@@ -72,6 +72,22 @@
       <label for="story">Recipe story (optional)</label>
       <textarea id="story" rows="4" maxlength="5000" formControlName="story"></textarea>
 
+      <div class="row">
+        <div class="field">
+          <label for="originCountry">Country (optional)</label>
+          <input id="originCountry" formControlName="originCountry" maxlength="100" />
+        </div>
+        <div class="field">
+          <label for="originRegion">Region (optional)</label>
+          <input id="originRegion" formControlName="originRegion" maxlength="100" />
+        </div>
+        <div class="field">
+          <label for="originCity">City (optional)</label>
+          <input id="originCity" formControlName="originCity" maxlength="100" />
+        </div>
+      </div>
+      <p class="muted">Where the recipe comes from. It is used to show the recipe on the map.</p>
+
       <h2>Ingredients</h2>
       @if (ingredients().length === 0) {
         <p class="muted">No ingredients are available yet. An administrator has to add them first.</p>

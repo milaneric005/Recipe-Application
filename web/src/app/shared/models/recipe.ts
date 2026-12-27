@@ -22,6 +22,9 @@ export interface RecipeDetails extends Recipe {
   dishTypeId: number;
   ingredients: RecipeIngredientLine[];
   steps: Step[];
+  originCountry: string | null;
+  originRegion: string | null;
+  originCity: string | null;
 }
 
 export interface RecipeRequest {
@@ -31,6 +34,9 @@ export interface RecipeRequest {
   story: string | null;
   ingredients: { ingredientId: number; quantity: number | null; unitId: number | null }[];
   steps: StepRequest[];
+  originCountry: string;
+  originRegion: string;
+  originCity: string;
 }
 
 export interface Ingredient {

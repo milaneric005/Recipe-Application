@@ -52,6 +52,13 @@ export class RecipeDetails {
     return user !== null && user.username === this.recipe()?.author;
   });
 
+  readonly origin = computed(() => {
+    const recipe = this.recipe();
+    return [recipe?.originCity, recipe?.originRegion, recipe?.originCountry]
+      .filter(Boolean)
+      .join(', ');
+  });
+
   readonly canReport = computed(() => {
     const user = this.auth.currentUser();
     return user !== null && user.role !== 'ADMIN' && !this.isAuthor();
