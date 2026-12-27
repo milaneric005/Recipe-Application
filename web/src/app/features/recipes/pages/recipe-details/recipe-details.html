@@ -17,6 +17,10 @@
         · @if (r.averageRating !== null) { ★ {{ r.averageRating | number: '1.1-1' }} } @else { No ratings }
       </p>
 
+      @if (origin()) {
+        <p class="meta">Origin: {{ origin() }}</p>
+      }
+
       <app-recipe-rating [recipeId]="r.id" [isAuthor]="isAuthor()" (changed)="onRated($event)" />
 
       @if (r.story) {
