@@ -16,6 +16,8 @@ export function notificationLink(notification: AppNotification, isAdmin: boolean
       return isAdmin ? '/admin/category-suggestions' : '/category-suggestions';
     case 'REPORT':
       return isAdmin ? '/admin/reports' : '/my-reports';
+    case 'USER_INGREDIENT':
+      return '/my-ingredients';
     case 'RECIPE':
       return notification.targetId !== null ? `/recipes/${notification.targetId}` : null;
     default:
@@ -25,6 +27,8 @@ export function notificationLink(notification: AppNotification, isAdmin: boolean
 
 export function notificationLinkParams(notification: AppNotification): { id: number } | null {
   const withId =
-    notification.targetType === 'CATEGORY_SUGGESTION' || notification.targetType === 'REPORT';
+    notification.targetType === 'CATEGORY_SUGGESTION' ||
+    notification.targetType === 'REPORT' ||
+    notification.targetType === 'USER_INGREDIENT';
   return withId && notification.targetId !== null ? { id: notification.targetId } : null;
 }

@@ -1,0 +1,100 @@
+.intro {
+  margin: 0 0 20px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.item.focused {
+  outline: 2px solid var(--tomato);
+  outline-offset: 2px;
+}
+
+.item.expiry-ok,
+.item.expiry-none {
+  border-left-color: var(--olive);
+}
+
+.item.expiry-expired {
+  border-left-color: var(--muted);
+}
+
+h3 {
+  margin: 0;
+}
+
+.details {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  display: flex;
+  gap: 12px;
+}
+
+.details:empty {
+  display: none;
+}
+
+.expiry {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border: 1px solid currentColor;
+}
+
+.expiry-ok .expiry {
+  color: var(--olive);
+}
+
+.expiry-soon .expiry {
+  color: var(--tomato);
+}
+
+.expiry-expired .expiry {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--tomato);
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+}
+
+.link-btn:hover {
+  background: none;
+  color: var(--ink);
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.error {
+  color: var(--tomato);
+}

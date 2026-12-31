@@ -1,0 +1,64 @@
+<section class="container">
+  <h1>My ingredients</h1>
+  <p class="muted intro">What you have at home. You get a notification a week before something expires.</p>
+
+  @if (actionError()) {
+    <p class="error" role="alert">{{ actionError() }}</p>
+  }
+
+  @if (loading()) {
+    <p class="muted">Loading...</p>
+  } @else if (loadError()) {
+    <p class="error" role="alert">{{ loadError() }}</p>
+  } @else {
+    <div class="list">
+      @for (item of items(); track item.id) {
+        <article
+          class="card item"
+          [attr.id]="'ingredient-' + item.id"
+          [class.focused]="focusedId() === item.id"
+          [class]="'expiry-' + expiryState(item)"
+        >
+          <div class="info">
+            <h3>{{ item.ingredientName }}</h3>
+            <p class="details">
+              @if (item.brand) {
+                <span>{{ item.brand }}</span>
+              }
+              @if (item.quantity !== null) {
+                <span>{{ item.quantity | number: '1.0-3' }} {{ item.unitAbbreviation }}</span>
+              }
+            </p>
+            @switch (expiryState(item)) {
+              @case ('expired') {
+                <span class="expiry">Expired {{ item.expiryDate | date: 'dd.MM.yyyy.' }}</span>
+              }
+              @case ('soon') {
+                <span class="expiry">Expires soon: {{ item.expiryDate | date: 'dd.MM.yyyy.' }}</span>
+              }
+              @case ('ok') {
+                <span class="expiry">Expires {{ item.expiryDate | date: 'dd.MM.yyyy.' }}</span>
+              }
+            }
+          </div>
+          <div class="actions">
+            <button type="button" class="link-btn" (click)="deleting.set(item)">Delete</button>
+          </div>
+        </article>
+      } @empty {
+        <p class="muted">You have no ingredients yet.</p>
+      }
+    </div>
+  }
+</section>
+
+@if (deleting(); as item) {
+  <app-confirm-dialog
+    title="Delete ingredient"
+    [message]="'Remove ' + item.ingredientName + ' from your ingredients?'"
+    [confirmLabel]="busy() ? 'Deleting...' : 'Delete'"
+    [confirmDisabled]="busy()"
+    (confirmed)="confirmDelete()"
+    (cancelled)="deleting.set(null)"
+  />
+}
