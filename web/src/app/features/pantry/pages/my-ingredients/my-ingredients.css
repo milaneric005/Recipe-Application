@@ -2,6 +2,66 @@
   margin: 0 0 20px;
 }
 
+.form-card {
+  margin-bottom: 32px;
+}
+
+.form-card h2 {
+  margin: 0 0 4px;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+label {
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 10px;
+}
+
+.optional {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+select {
+  border: 1px solid var(--line);
+  border-bottom: 2px solid var(--ink);
+  background: var(--card);
+  padding: 8px;
+  font: inherit;
+}
+
+.row {
+  display: flex;
+  gap: 16px;
+}
+
+.field {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-actions {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+  background-color: var(--tomato);
+}
+
 .list {
   display: flex;
   flex-direction: column;
@@ -15,7 +75,8 @@
   gap: 12px;
 }
 
-.item.focused {
+.item.focused,
+.item.editing {
   outline: 2px solid var(--tomato);
   outline-offset: 2px;
 }
@@ -70,7 +131,7 @@ h3 {
 
 .actions {
   display: flex;
-  gap: 8px;
+  gap: 12px;
   white-space: nowrap;
 }
 
@@ -95,6 +156,22 @@ h3 {
   font-size: 13px;
 }
 
+.notice {
+  color: var(--olive);
+  margin: 8px 0 0;
+}
+
 .error {
   color: var(--tomato);
+}
+
+p.error {
+  margin: 8px 0 0;
+}
+
+@media (max-width: 600px) {
+  .row {
+    flex-direction: column;
+    gap: 0;
+  }
 }

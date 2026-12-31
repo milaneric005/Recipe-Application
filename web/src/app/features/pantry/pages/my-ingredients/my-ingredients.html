@@ -2,6 +2,72 @@
   <h1>My ingredients</h1>
   <p class="muted intro">What you have at home. You get a notification a week before something expires.</p>
 
+  <div class="card form-card">
+    <h2>{{ editingId() === null ? 'Add ingredient' : 'Edit ingredient' }}</h2>
+
+    <form [formGroup]="form" (ngSubmit)="save()">
+      <label for="ingredient">Ingredient</label>
+      <input
+        id="ingredient"
+        formControlName="ingredientName"
+        list="ingredient-options"
+        placeholder="Start typing, e.g. milk"
+        autocomplete="off"
+      />
+      <datalist id="ingredient-options">
+        @for (ingredient of ingredients(); track ingredient.id) {
+          <option [value]="ingredient.name"></option>
+        }
+      </datalist>
+      @if (form.controls.ingredientName.touched && form.controls.ingredientName.invalid) {
+        <small class="error">Ingredient is required.</small>
+      }
+
+      <label for="brand">Brand <span class="optional">(optional)</span></label>
+      <input id="brand" formControlName="brand" placeholder="e.g. Dukat" [attr.maxlength]="maxBrand" />
+
+      <div class="row">
+        <div class="field">
+          <label for="quantity">Quantity <span class="optional">(optional)</span></label>
+          <input id="quantity" type="number" min="0" step="any" formControlName="quantity" />
+          @if (form.controls.quantity.touched && form.controls.quantity.invalid) {
+            <small class="error">Quantity must be greater than 0.</small>
+          }
+        </div>
+        <div class="field">
+          <label for="unit">Unit</label>
+          <select id="unit" formControlName="unitId">
+            <option [ngValue]="null">-</option>
+            @for (unit of units(); track unit.id) {
+              <option [ngValue]="unit.id">{{ unit.name }} ({{ unit.abbreviation }})</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <label for="expiry">Expiry date <span class="optional">(optional)</span></label>
+      <input id="expiry" type="date" formControlName="expiryDate" />
+
+      @if (formError()) {
+        <p class="error" role="alert">{{ formError() }}</p>
+      }
+      @if (success()) {
+        <p class="notice" role="status">{{ success() }}</p>
+      }
+
+      <div class="form-actions">
+        <button type="submit" [disabled]="saving()">
+          {{ saving() ? 'Saving...' : editingId() === null ? 'Add ingredient' : 'Save changes' }}
+        </button>
+        @if (editingId() !== null) {
+          <button type="button" class="link-btn" (click)="cancelEdit()">Cancel</button>
+        }
+      </div>
+    </form>
+  </div>
+
+  <h2>In my kitchen</h2>
+
   @if (actionError()) {
     <p class="error" role="alert">{{ actionError() }}</p>
   }
@@ -17,6 +83,7 @@
           class="card item"
           [attr.id]="'ingredient-' + item.id"
           [class.focused]="focusedId() === item.id"
+          [class.editing]="editingId() === item.id"
           [class]="'expiry-' + expiryState(item)"
         >
           <div class="info">
@@ -42,11 +109,12 @@
             }
           </div>
           <div class="actions">
+            <button type="button" class="link-btn" (click)="startEdit(item)">Edit</button>
             <button type="button" class="link-btn" (click)="deleting.set(item)">Delete</button>
           </div>
         </article>
       } @empty {
-        <p class="muted">You have no ingredients yet.</p>
+        <p class="muted">You have no ingredients yet. Add the first one above.</p>
       }
     </div>
   }
