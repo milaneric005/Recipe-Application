@@ -90,9 +90,11 @@ public class MapService {
                         origin.text()))
                 .filter(Objects::nonNull)
                 .forEach(places::add);
-        repository.findAuthorRegionNames().stream()
-                .map(String::trim)
-                .forEach(places::add);
+        for (String region : repository.findAuthorRegionNames()) {
+            if (region != null) {
+                places.add(region.trim());
+            }
+        }
         places.removeIf(place -> place.isEmpty() || place.length() > MAX_LOCATION_LENGTH);
         return places;
     }
