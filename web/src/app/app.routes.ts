@@ -50,6 +50,12 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'my-ingredients',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/pantry/pages/my-ingredients/my-ingredients').then((m) => m.MyIngredients),
+  },
+  {
     path: 'notifications',
     canActivate: [authGuard],
     loadComponent: () =>

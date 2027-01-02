@@ -7,6 +7,7 @@
       <a routerLink="/recipes/new" routerLinkActive="active">New recipe</a>
       <a [routerLink]="['/profile', user.username]" routerLinkActive="active">Profile</a>
       @if (user.role !== 'ADMIN') {
+        <a routerLink="/my-ingredients" routerLinkActive="active">My ingredients</a>
         <a routerLink="/my-reports" routerLinkActive="active">My reports</a>
         <a routerLink="/category-suggestions" routerLinkActive="active">Suggest category</a>
       }
