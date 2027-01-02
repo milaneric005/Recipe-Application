@@ -20,6 +20,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 // basic (by name) and advanced (filters) recipe search - 6
 @Service
@@ -78,6 +79,21 @@ public class RecipeSearchService {
 
         int totalPages = (int) Math.ceil((double) total / safeSize);
         return new PageResponse<>(content, safePage, safeSize, total, totalPages);
+    }
+
+    @Transactional(readOnly = true)
+    public Set<Long> findIds(RecipeSearchCriteria criteria) {
+        validateTime(criteria.minTime(), criteria.maxTime());
+
+        Map<String, Object> params = new HashMap<>();
+        Query query = entityManager.createNativeQuery("SELECT r.id FROM recipes r" + buildWhere(criteria, params));
+        bind(query, params);
+
+        Set<Long> ids = new HashSet<>();
+        for (Object id : query.getResultList()) {
+            ids.add(((Number) id).longValue());
+        }
+        return ids;
     }
 
     private String idSelect(String sort) {
