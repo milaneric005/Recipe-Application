@@ -1,15 +1,26 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { API_URL } from '../../../shared/api';
-import { GeoLocation, MapMode, MapRecipe } from '../../../shared/models/map';
+import { GeoLocation, MapArea, MapFilter, MapMode, MapRecipe } from '../../../shared/models/map';
 
 @Injectable({ providedIn: 'root' })
 export class MapService {
   private readonly http = inject(HttpClient);
 
-  getRecipes(mode: MapMode): Observable<MapRecipe[]> {
-    return this.http.get<MapRecipe[]>(`${API_URL}/map/recipes`, { params: { mode } });
+  getRecipes(mode: MapMode, filter: MapFilter): Observable<MapRecipe[]> {
+    let params = new HttpParams().set('mode', mode);
+    for (const [name, value] of Object.entries(filter)) {
+      const text = value === null ? '' : String(value);
+      if (text) {
+        params = params.set(name, text);
+      }
+    }
+    return this.http.get<MapRecipe[]>(`${API_URL}/map/recipes`, { params });
+  }
+
+  getAreas(mode: MapMode): Observable<MapArea[]> {
+    return this.http.get<MapArea[]>(`${API_URL}/map/areas`, { params: { mode } });
   }
 
   getPlaces(query: string): Observable<string[]> {
