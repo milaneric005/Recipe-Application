@@ -26,7 +26,8 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiError> handleValidation(MethodArgumentNotValidException exception) {
         String message = exception.getBindingResult().getFieldErrors().stream()
-                .map(error -> error.getField() + ": " + error.getDefaultMessage())
+                .map(error -> error.getField() + ": "
+                        + (error.isBindingFailure() ? "value is not valid" : error.getDefaultMessage()))
                 .collect(Collectors.joining(", "));
         return build(HttpStatus.BAD_REQUEST, message);
     }
