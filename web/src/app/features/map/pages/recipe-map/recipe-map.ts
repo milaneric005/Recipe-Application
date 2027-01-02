@@ -17,7 +17,15 @@ import * as L from 'leaflet';
 import { EMPTY, catchError, distinctUntilChanged, map, switchMap, tap } from 'rxjs';
 import { apiErrorMessage } from '../../../../shared/api-error';
 import { RecipeCard } from '../../../../shared/components/recipe-card/recipe-card';
-import { GeoLocation, MapMode, MapRecipe } from '../../../../shared/models/map';
+import {
+  EMPTY_MAP_FILTER,
+  GeoLocation,
+  MAX_FILTER_TIME,
+  MapFilter,
+  MapMode,
+  MapRecipe,
+} from '../../../../shared/models/map';
+import { MapFilters } from '../../components/map-filters/map-filters';
 import { PlaceSearch } from '../../components/place-search/place-search';
 import { MapService } from '../../services/map.service';
 
@@ -29,6 +37,11 @@ interface PlaceGroup {
   recipes: MapRecipe[];
 }
 
+interface MapState {
+  mode: MapMode;
+  filter: MapFilter;
+}
+
 const WORLD_CENTER: L.LatLngTuple = [25, 10];
 const WORLD_ZOOM = 2;
 const COUNTRY_ZOOM = 4;
@@ -37,7 +50,7 @@ const LOCATION_MAX_ZOOM = 13;
 
 @Component({
   selector: 'app-recipe-map',
-  imports: [PlaceSearch, RecipeCard],
+  imports: [MapFilters, PlaceSearch, RecipeCard],
   templateUrl: './recipe-map.html',
   styleUrl: './recipe-map.css',
 })
@@ -50,6 +63,7 @@ export class RecipeMap implements AfterViewInit, OnDestroy {
 
   private readonly mapElement = viewChild.required<ElementRef<HTMLElement>>('mapElement');
   private readonly panelTitle = viewChild<ElementRef<HTMLElement>>('panelTitle');
+  private readonly filtersToggle = viewChild.required<ElementRef<HTMLElement>>('filtersToggle');
 
   readonly modes: { key: MapMode; label: string }[] = [
     { key: 'ORIGIN', label: 'Recipe origin' },
@@ -57,6 +71,20 @@ export class RecipeMap implements AfterViewInit, OnDestroy {
   ];
 
   readonly mode = signal<MapMode>(this.readMode(this.route.snapshot.queryParamMap));
+  readonly filter = signal<MapFilter>(EMPTY_MAP_FILTER);
+  readonly showFilters = signal(false);
+  readonly filterCount = computed(() => {
+    const filter = this.filter();
+    return (
+      filter.dishTypeIds.length +
+      filter.mealTypeIds.length +
+      (filter.country ? 1 : 0) +
+      (filter.region ? 1 : 0) +
+      (filter.minTime !== null ? 1 : 0) +
+      (filter.maxTime !== null ? 1 : 0) +
+      (filter.minRating !== null ? 1 : 0)
+    );
+  });
   readonly loading = signal(true);
   readonly error = signal('');
   readonly groups = signal<PlaceGroup[]>([]);
@@ -74,11 +102,11 @@ export class RecipeMap implements AfterViewInit, OnDestroy {
     this.createMap();
     this.route.queryParamMap
       .pipe(
-        map((params) => this.readMode(params)),
-        distinctUntilChanged(),
-        tap((mode) => this.reset(mode)),
-        switchMap((mode) =>
-          this.mapService.getRecipes(mode).pipe(
+        map((params) => this.readState(params)),
+        distinctUntilChanged((previous, next) => JSON.stringify(previous) === JSON.stringify(next)),
+        tap((state) => this.reset(state)),
+        switchMap(({ mode, filter }) =>
+          this.mapService.getRecipes(mode, filter).pipe(
             catchError((err) => {
               this.loading.set(false);
               this.error.set(apiErrorMessage(err));
@@ -101,10 +129,25 @@ export class RecipeMap implements AfterViewInit, OnDestroy {
   }
 
   selectMode(mode: MapMode): void {
-    this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: { mode: mode === 'AUTHOR' ? mode : null },
+    const filter = this.filter();
+    this.navigate({
+      mode,
+      filter: mode === this.mode() ? filter : { ...filter, country: '', region: '' },
     });
+  }
+
+  applyFilter(filter: MapFilter): void {
+    this.closeFilters();
+    this.navigate({ mode: this.mode(), filter });
+  }
+
+  clearFilter(): void {
+    this.applyFilter(EMPTY_MAP_FILTER);
+  }
+
+  closeFilters(): void {
+    this.showFilters.set(false);
+    this.filtersToggle().nativeElement.focus();
   }
 
   showLocation(location: GeoLocation): void {
@@ -150,8 +193,9 @@ export class RecipeMap implements AfterViewInit, OnDestroy {
     this.resizeObserver.observe(element);
   }
 
-  private reset(mode: MapMode): void {
+  private reset({ mode, filter }: MapState): void {
     this.mode.set(mode);
+    this.filter.set(filter);
     this.loading.set(true);
     this.error.set('');
     this.selected.set(null);
@@ -186,7 +230,9 @@ export class RecipeMap implements AfterViewInit, OnDestroy {
     }
 
     if (this.groups().length === 0) {
-      this.map?.setView(WORLD_CENTER, WORLD_ZOOM);
+      if (this.filterCount() === 0) {
+        this.map?.setView(WORLD_CENTER, WORLD_ZOOM);
+      }
     } else {
       this.map?.fitBounds(
         this.groups().map((group): L.LatLngTuple => [group.latitude, group.longitude]),
@@ -223,6 +269,58 @@ export class RecipeMap implements AfterViewInit, OnDestroy {
       }
     }
     return [...groups.values()];
+  }
+
+  private navigate({ mode, filter }: MapState): void {
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {
+        mode: mode === 'AUTHOR' ? mode : null,
+        dish: filter.dishTypeIds.join(',') || null,
+        meal: filter.mealTypeIds.join(',') || null,
+        country: filter.country || null,
+        region: filter.region || null,
+        minTime: filter.minTime,
+        maxTime: filter.maxTime,
+        minRating: filter.minRating,
+      },
+    });
+  }
+
+  private readState(params: ParamMap): MapState {
+    const mode = this.readMode(params);
+    const ids = (name: string) => [
+      ...new Set(
+        (params.get(name) ?? '')
+          .split(',')
+          .map(Number)
+          .filter((id) => Number.isSafeInteger(id) && id > 0),
+      ),
+    ];
+    const text = (name: string, maxLength: number) => {
+      const value = (params.get(name) ?? '').trim();
+      return value.length <= maxLength ? value : '';
+    };
+    const number = (name: string, min: number, max: number) => {
+      const value = params.get(name)?.trim() ? Number(params.get(name)) : NaN;
+      return Number.isInteger(value) && value >= min && value <= max ? value : null;
+    };
+    const minTime = number('minTime', 0, MAX_FILTER_TIME);
+    const maxTime = number('maxTime', 0, MAX_FILTER_TIME);
+    const validRange = minTime === null || maxTime === null || minTime <= maxTime;
+
+    return {
+      mode,
+      filter: {
+        dishTypeIds: ids('dish'),
+        mealTypeIds: ids('meal'),
+        country: mode === 'ORIGIN' ? text('country', 100) : '',
+        region: text('region', 150),
+        minTime: validRange ? minTime : null,
+        maxTime: validRange ? maxTime : null,
+        minRating: number('minRating', 1, 5),
+      },
+    };
   }
 
   private readMode(params: ParamMap): MapMode {

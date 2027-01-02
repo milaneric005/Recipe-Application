@@ -14,8 +14,31 @@
       </button>
     }
   </div>
-  <app-place-search class="search" (located)="showLocation($event)" />
+  <div class="tools">
+    <app-place-search class="search" (located)="showLocation($event)" />
+    <button
+      #filtersToggle
+      type="button"
+      class="filters-toggle"
+      [class.open]="showFilters()"
+      [attr.aria-expanded]="showFilters()"
+      (click)="showFilters.set(!showFilters())"
+    >
+      Filters{{ filterCount() > 0 ? ' (' + filterCount() + ')' : '' }}
+      {{ showFilters() ? '▴' : '▾' }}
+    </button>
+  </div>
 </div>
+
+@if (showFilters()) {
+  <app-map-filters
+    class="filters"
+    [value]="filter()"
+    [mode]="mode()"
+    (applied)="applyFilter($event)"
+    (closed)="closeFilters()"
+  />
+}
 
 @if (error()) {
   <p class="error" role="alert">{{ error() }}</p>
@@ -23,6 +46,14 @@
   <p class="summary" aria-live="polite">
     @if (loading()) {
       Loading...
+    } @else if (filterCount() > 0) {
+      @if (recipeCount() === 0) {
+        No recipes match the chosen filters.
+      } @else {
+        {{ recipeCount() }} {{ recipeCount() === 1 ? 'recipe' : 'recipes' }} on the map with
+        {{ filterCount() }} {{ filterCount() === 1 ? 'filter' : 'filters' }}.
+      }
+      <button type="button" class="link-btn" (click)="clearFilter()">Clear filters</button>
     } @else if (recipeCount() === 0) {
       {{
         mode() === 'ORIGIN'
