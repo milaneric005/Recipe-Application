@@ -18,10 +18,23 @@
   gap: 8px;
 }
 
-.tabs button {
+.tools {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.tabs button,
+.filters-toggle {
   background: transparent;
   color: var(--ink);
   border: 1px solid var(--ink);
+}
+
+.filters-toggle {
+  margin-top: 2px;
+  white-space: nowrap;
 }
 
 .tabs button.active {
@@ -30,9 +43,28 @@
   color: var(--card);
 }
 
-.tabs button:hover {
+.tabs button:hover,
+.filters-toggle:hover,
+.filters-toggle.open {
   background: var(--ink);
   color: var(--card);
+}
+
+.filters {
+  display: block;
+  margin-bottom: 20px;
+}
+
+.link-btn {
+  background: transparent;
+  color: var(--tomato);
+  padding: 0 0 0 8px;
+  font-size: 13px;
+}
+
+.link-btn:hover {
+  background: transparent;
+  text-decoration: underline;
 }
 
 .summary {
@@ -144,6 +176,11 @@
 
 @media (max-width: 600px) {
   .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .tools {
     flex-direction: column;
     align-items: stretch;
   }

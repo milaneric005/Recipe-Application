@@ -1,0 +1,118 @@
+<div class="card filters" role="region" aria-label="Map filters">
+  @if (lookupError()) {
+    <p class="error" role="alert">Dish and meal types could not be loaded: {{ lookupError() }}</p>
+  }
+  @if (areaError()) {
+    <p class="error" role="alert">Places could not be loaded: {{ areaError() }}</p>
+  }
+
+  @if (lookups(); as l) {
+    <fieldset>
+      <legend>Dish type</legend>
+      <div class="chips">
+        @for (option of l.dishTypes; track option.id) {
+          <button
+            type="button"
+            class="chip"
+            [class.selected]="isSelected('dishTypeIds', option.id)"
+            [attr.aria-pressed]="isSelected('dishTypeIds', option.id)"
+            (click)="toggle('dishTypeIds', option.id)"
+          >
+            {{ option.name }}
+          </button>
+        }
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Meal</legend>
+      <div class="chips">
+        @for (option of l.mealTypes; track option.id) {
+          <button
+            type="button"
+            class="chip"
+            [class.selected]="isSelected('mealTypeIds', option.id)"
+            [attr.aria-pressed]="isSelected('mealTypeIds', option.id)"
+            (click)="toggle('mealTypeIds', option.id)"
+          >
+            {{ option.name }}
+          </button>
+        }
+      </div>
+    </fieldset>
+  } @else if (!lookupError()) {
+    <p class="muted">Loading filters...</p>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="apply()">
+    <div class="selects">
+      @if (mode() === 'ORIGIN') {
+        <fieldset>
+          <legend>Country</legend>
+          <select #country aria-label="Country" (change)="chooseCountry(country.value)">
+            <option value="" [selected]="!draft().country">Any country</option>
+            @for (name of countries(); track name) {
+              <option [value]="name" [selected]="isSameName(name, draft().country)">
+                {{ name }}
+              </option>
+            }
+          </select>
+        </fieldset>
+      }
+
+      <fieldset>
+        <legend>Region</legend>
+        <select #region aria-label="Region" (change)="chooseRegion(region.value)">
+          <option value="" [selected]="!draft().region">Any region</option>
+          @for (name of regions(); track name) {
+            <option [value]="name" [selected]="isSameName(name, draft().region)">{{ name }}</option>
+          }
+        </select>
+      </fieldset>
+
+      <fieldset>
+        <legend>Minimum rating</legend>
+        <select aria-label="Minimum rating" formControlName="minRating">
+          <option [ngValue]="null">Any rating</option>
+          @for (rating of ratings; track rating) {
+            <option [ngValue]="rating">{{ rating }} ★{{ rating < 5 ? ' and up' : '' }}</option>
+          }
+        </select>
+      </fieldset>
+    </div>
+
+    <fieldset>
+      <legend>Preparation time <small>(minutes)</small></legend>
+      <div class="time-row">
+        <span>from</span>
+        <input
+          type="number"
+          min="0"
+          step="1"
+          [max]="maxTime"
+          aria-label="Minimum time in minutes"
+          formControlName="minTime"
+        />
+        <span>to</span>
+        <input
+          type="number"
+          min="0"
+          step="1"
+          [max]="maxTime"
+          aria-label="Maximum time in minutes"
+          formControlName="maxTime"
+        />
+      </div>
+    </fieldset>
+
+    @if (formError()) {
+      <p class="error" role="alert">{{ formError() }}</p>
+    }
+
+    <div class="actions">
+      <button type="submit">Apply filters</button>
+      <button type="button" class="link-btn" (click)="reset()">Reset</button>
+      <button type="button" class="link-btn close" (click)="closed.emit()">Close</button>
+    </div>
+  </form>
+</div>
