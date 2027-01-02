@@ -1,0 +1,17 @@
+.selects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 24px;
+}
+
+.selects select {
+  width: 220px;
+  max-width: 100%;
+}
+
+@media (max-width: 600px) {
+  .selects fieldset,
+  .selects select {
+    width: 100%;
+  }
+}
